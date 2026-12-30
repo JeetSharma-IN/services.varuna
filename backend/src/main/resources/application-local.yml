@@ -1,0 +1,18 @@
+# LOCAL DEVELOPMENT ONLY. Never deploy these local credentials or keys.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/varuna_os
+    username: varuna
+    password: varuna_local_only
+app:
+  jwt:
+    secret: local-development-only-secret-change-before-deploy-2026-12
+  documents:
+    encryption-key: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+management:
+  endpoint:
+    health:
+      show-details: always
+  health:
+    mail:
+      enabled: false
