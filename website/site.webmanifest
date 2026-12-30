@@ -1,0 +1,27 @@
+{
+  "name": "Varuna Travels \u2014 The Varuna Collective",
+  "short_name": "Varuna Travels",
+  "description": "Varuna Travels, Varuna Medical Assist, and Varuna Yatra \u2014 specialist travel, non-clinical patient coordination, and bespoke journeys.",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#f8f5ef",
+  "theme_color": "#802522",
+  "icons": [
+    {
+      "src": "assets/varuna-logo/varuna-mark-128.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/varuna-logo/varuna-mark-256.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/varuna-logo/varuna-mark-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

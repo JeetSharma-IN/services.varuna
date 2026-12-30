@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="description" content="Non-clinical international patient facilitation in India — hospital desk communication, treatment estimate coordination, medical visas, recovery stays, and interactive journey cost planning." />
+  <meta property="og:title" content="Varuna Health | Varuna" />
+  <meta property="og:description" content="Non-clinical international patient facilitation in India — hospital desk communication, treatment estimate coordination, medical visas, recovery stays, and interactive journey cost planning." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/varuna-logo/varuna-mark-512.png" />
+  <title>Varuna Health | Varuna</title>
+  <link rel="icon" href="assets/varuna-logo/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/varuna-logo/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/varuna-logo/favicon-16.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="assets/varuna-logo/varuna-mark-512.png" />
+  <link rel="manifest" href="site.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <script src="assets/js/theme-init.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@500;600;700;800&amp;family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=10.4" />
+  <link rel="stylesheet" href="directory.css?v=10.4" />
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/ScrollTrigger.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/ScrollToPlugin.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="api-config.js"></script>
+  <script defer src="script.js?v=10.4"></script>
+  <script defer src="directory.js?v=10.4"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "MedicalBusiness", "name": "Varuna Health — Varuna Travels", "description": "Non-clinical international and domestic medical travel coordination connecting patients with accredited Indian hospitals and specialists.", "telephone": "+91-93355-66600", "address": {"@type": "PostalAddress", "streetAddress": "5, Tulsiani Plaza, M.G. Marg, Civil Lines", "addressLocality": "Prayagraj", "addressRegion": "Uttar Pradesh", "postalCode": "211001", "addressCountry": "IN"}}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
+
+<header class="site-header" id="top">
+  <div class="nav-shell">
+    <a class="brand" href="medical-assist.html" aria-label="VARUNA HEALTH home">
+      <img
+        class="brand-mark"
+        src="assets/varuna-logo/varuna-mark-128.webp"
+        alt="Varuna emblem"
+        width="38"
+        height="38"
+        decoding="async"
+      />
+      <span class="brand-type">VARUNA HEALTH<span class="brand-dot">.</span><small>HOSPITALS · DOCTORS · CARE</small></span>
+    </a>
+
+    <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+      <a class="nav-link" href="varuna-travels.html">Travels</a>
+
+      <div class="nav-dropdown" id="servicesDropdown">
+        <button class="nav-dropdown-trigger has-active" id="servicesDropdownBtn" type="button" aria-expanded="false" aria-controls="servicesMenu">
+          Varuna Health <span class="nav-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="nav-dropdown-menu" id="servicesMenu" role="region" aria-label="Varuna Health hospitals, doctors and specialities">
+          <a class="nav-dropdown-item" href="medical-assist.html" aria-current="page">
+            <span class="nav-item-badge" aria-hidden="true">01</span>
+            <div>
+              <strong>Varuna Health Overview</strong>
+              <span>Hospitals, doctors, costs &amp; patient coordination</span>
+            </div>
+          </a>
+          <a class="nav-dropdown-item" href="hospitals.html">
+            <span class="nav-item-badge" aria-hidden="true">02</span>
+            <div>
+              <strong>Find Hospitals</strong>
+              <span>Verified Indian hospitals with photos &amp; addresses</span>
+            </div>
+          </a>
+          <a class="nav-dropdown-item" href="doctors.html">
+            <span class="nav-item-badge" aria-hidden="true">03</span>
+            <div>
+              <strong>Find Doctors</strong>
+              <span>Specialists, qualifications &amp; consultation help</span>
+            </div>
+          </a>
+          <a class="nav-dropdown-item" href="specialities.html">
+            <span class="nav-item-badge" aria-hidden="true">04</span>
+            <div>
+              <strong>30+ Specialities</strong>
+              <span>Cardiology, Oncology, Ortho, Eye, IVF &amp; more</span>
+            </div>
+          </a>
+          <a class="nav-dropdown-item" href="patient-journey.html">
+            <span class="nav-item-badge" aria-hidden="true">05</span>
+            <div>
+              <strong>Patient Journey</strong>
+              <span>Step-by-step travel, visa &amp; recovery support</span>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <a class="nav-link" href="varuna-yatra.html">Varuna Yatra</a>
+      <a class="nav-link" href="reviews.html">Reviews</a>
+      <a class="nav-link" href="about.html">About</a>
+      <a class="nav-cta" href="contact.html">Free Quote <span aria-hidden="true">↗</span></a>
+    </nav>
+
+    <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme">
+      <span class="theme-toggle-track" aria-hidden="true">
+        <span class="theme-toggle-thumb">
+          <span class="theme-sun">☀</span>
+          <span class="theme-moon">☾</span>
+        </span>
+      </span>
+      <span class="theme-toggle-label" id="themeLabel">LIGHT</span>
+    </button>
+
+    <button class="menu-toggle" id="menuToggle" type="button" aria-controls="mainNav" aria-expanded="false" aria-label="Open navigation">
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="inner-hero" id="health-overview">
+    <div class="inner-hero-media" aria-hidden="true">
+      <img
+        src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&amp;fit=crop&amp;w=1800&amp;q=84"
+        alt=""
+        fetchpriority="high"
+      />
+    </div>
+    <div class="page-wrap inner-hero-content">
+      <div class="eyebrow eyebrow-light" data-hero-animate><span class="eyebrow-dot"></span> 02 / VARUNA HEALTH</div>
+      <h1 data-hero-animate>Healthcare journeys,<br /><em>coordinated with care.</em></h1>
+      <p data-hero-animate>Non-clinical facilitation for international patients travelling to India — connecting hospital communication, medical visa logistics, flights, stays, and ground support.</p>
+      <div class="hero-actions" data-hero-animate>
+        <a class="btn btn-gold" href="#care-directory">Explore Hospitals &amp; Doctors <span class="btn-arrow" aria-hidden="true">↓</span></a>
+        <a class="text-link text-link-light" href="#medical-enquiry">Speak with our desk <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad surface-base">
+    <div class="page-wrap content-split">
+      <div>
+        <div class="section-label reveal-up">NON-CLINICAL FACILITATION</div>
+        <h2 class="display-heading reveal-up">Support around<br /><em>the clinical care.</em></h2>
+      </div>
+      <div class="content-copy reveal-up">
+        <p>Travelling to another country for medical treatment involves far more than choosing a hospital. Families have to coordinate preliminary enquiries, official cost estimates, medical visa paperwork, flights, hospital-adjacent accommodation, and airport transfers.</p>
+        <p>With the patient's explicit consent, Varuna Health organises the non-clinical logistics so patients and attendants can focus on care and recovery.</p>
+        <div class="notice-panel">
+          <strong>Important clinical boundary:</strong> Varuna Health is strictly a non-clinical facilitator, not a healthcare provider. Medical diagnosis, treatment plans, clinical decisions, and hospital pricing remain solely with qualified hospitals and licensed doctors.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad surface-alt" aria-labelledby="medical-deck-title">
+    <div class="page-wrap showcase-heading">
+      <div>
+        <div class="section-label reveal-up">WHAT WE COORDINATE</div>
+        <h2 class="display-heading reveal-up" id="medical-deck-title">Practical help at<br /><em>every stage.</em></h2>
+      </div>
+      <p class="section-intro reveal-up">Structured non-clinical coordination from initial hospital communication through safe return travel.</p>
+    </div>
+
+    <div class="page-wrap showcase-deck" data-scroll-deck aria-label="Varuna Health services">
+      <article class="showcase-card" data-deck-card role="group" aria-roledescription="slide" aria-label="Hospital communication and estimates">
+        <div class="showcase-visual media-frame media-frame-medical">
+          <img
+            src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&amp;fit=crop&amp;w=1400&amp;q=84"
+            alt="Modern multi-specialty hospital building"
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="visual-badge">01 / HOSPITALS</span>
+          <span class="visual-caption">ESTIMATE &amp; DESK COORDINATION</span>
+        </div>
+        <div class="showcase-copy">
+          <div class="showcase-kicker">VARUNA HEALTH · 01</div>
+          <h3>Hospital <em>Coordination.</em></h3>
+          <p>We connect your non-clinical enquiry with participating hospital international-patient teams to schedule preliminary consultations and obtain official hospital estimates.</p>
+          <ul class="feature-bullets">
+            <li>Hospital discovery &amp; international-desk liaison</li>
+            <li>Official hospital-issued treatment estimates</li>
+            <li>Appointment &amp; admission scheduling logistics</li>
+          </ul>
+          <a class="btn btn-brand" href="#medical-enquiry">Discuss hospital coordination <span class="btn-arrow" aria-hidden="true">↓</span></a>
+        </div>
+      </article>
+
+      <article class="showcase-card" data-deck-card role="group" aria-roledescription="slide" aria-label="Medical visas and flights">
+        <div class="showcase-visual media-frame">
+          <img
+            src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&amp;fit=crop&amp;w=1400&amp;q=84"
+            alt="International flight above calm clouds"
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="visual-badge">02 / TRAVEL &amp; VISAS</span>
+          <span class="visual-caption">PATIENT &amp; ATTENDANT LOGISTICS</span>
+        </div>
+        <div class="showcase-copy">
+          <div class="showcase-kicker">VARUNA HEALTH · 02</div>
+          <h3>Medical Visas &amp; <em>Flights.</em></h3>
+          <p>Practical travel coordination for patients and accompanying attendants — aligning hospital invitation letters with visa paperwork and flexible airfares.</p>
+          <ul class="feature-bullets">
+            <li>Medical &amp; attendant visa documentation guidance</li>
+            <li>Flexible flights accommodating clinical schedules</li>
+            <li>Wheelchair or airline special-assistance requests</li>
+          </ul>
+          <a class="btn btn-brand" href="#medical-enquiry">Plan medical travel <span class="btn-arrow" aria-hidden="true">↓</span></a>
+        </div>
+      </article>
+
+      <article class="showcase-card" data-deck-card role="group" aria-roledescription="slide" aria-label="Stays, transfers and post-treatment return">
+        <div class="showcase-visual media-frame media-frame-luxury">
+          <img
+            src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&amp;fit=crop&amp;w=1400&amp;q=84"
+            alt="Quiet, comfortable sunlit suite for recovery stay"
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="visual-badge">03 / RECOVERY &amp; RETURN</span>
+          <span class="visual-caption">STAYS &amp; LOCAL TRANSFERS</span>
+        </div>
+        <div class="showcase-copy">
+          <div class="showcase-kicker">VARUNA HEALTH · 03</div>
+          <h3>Stays, Transfers &amp; <em>Return.</em></h3>
+          <p>Quiet accommodation near the hospital for patients and attendants, dependable airport pickups, daily hospital commutes, and post-discharge departure planning.</p>
+          <ul class="feature-bullets">
+            <li>Hospital-adjacent hotels &amp; serviced apartments</li>
+            <li>Airport pickup &amp; scheduled hospital transfers</li>
+            <li>Post-treatment return flight coordination</li>
+          </ul>
+          <a class="btn btn-brand" href="#care-directory">Explore Hospitals &amp; Costs <span class="btn-arrow" aria-hidden="true">↓</span></a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+    <!-- CONVERSION TRUST STRIP (NMC 2026 FACTUAL & TRANSPARENT) -->
+  <section class="trust-strip" aria-label="Varuna Health coordination guarantees">
+    <div class="page-wrap trust-strip-grid">
+      <div class="trust-pill-card">
+        <strong>100% Free Coordination</strong>
+        <span>Zero middleman markup — you pay the hospital directly at official tariffs.</span>
+      </div>
+      <div class="trust-pill-card">
+        <strong>Estimates in 24–48 Hours</strong>
+        <span>Factual treatment estimates &amp; doctor profiles coordinated from NABH/JCI hospitals.</span>
+      </div>
+      <div class="trust-pill-card">
+        <strong>Visa, Stays &amp; Airport Desk</strong>
+        <span>Medical visa invitation letters, airport pickups, and clean hospital-adjacent hotels.</span>
+      </div>
+      <div class="trust-pill-card">
+        <strong>Prayagraj Office Since 1974</strong>
+        <span>Real human coordinators reachable directly on <a href="tel:+919335566600">+91 93355 66600</a>.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCANNABLE POPULAR TREATMENTS & INDICATIVE STARTING RANGES -->
+  <section class="section-pad surface-alt" id="popular-treatments" aria-labelledby="pop-treat-title">
+    <div class="page-wrap">
+      <div class="section-header-row">
+        <div>
+          <div class="section-label reveal-up">TRANSPARENT BENCHMARKS</div>
+          <h2 class="display-heading reveal-up" id="pop-treat-title">Popular treatments &amp;<br /><em>indicative India ranges.</em></h2>
+        </div>
+        <p class="section-intro reveal-up">
+          Compare typical hospital package benchmarks across India before you enquire. Tap any treatment for a free, non-clinical estimate from accredited partner hospitals.
+        </p>
+      </div>
+
+      <div class="treatment-cards-grid">
+        <article class="treatment-card">
+          <div class="treatment-card-top">
+            <span class="treatment-kicker">CARDIAC CARE</span>
+            <span class="treatment-stay">~14–21 days stay</span>
+          </div>
+          <h3>Heart Bypass (CABG) &amp; Valve Surgery</h3>
+          <div class="treatment-price">Indicative from <strong>$3,800 – $7,500</strong></div>
+          <p>NABH / JCI cardiac institutes with dedicated ICUs, angioplasty, stents, and paediatric heart centres.</p>
+          <button class="directory-cta" type="button" data-treatment-select="Heart Bypass (CABG) / Cardiac Care">Get Free Estimate ↓</button>
+        </article>
+
+        <article class="treatment-card">
+          <div class="treatment-card-top">
+            <span class="treatment-kicker">ORTHOPAEDICS</span>
+            <span class="treatment-stay">~10–14 days stay</span>
+          </div>
+          <h3>Total Knee &amp; Hip Replacement</h3>
+          <div class="treatment-price">Indicative from <strong>$3,200 – $6,500</strong></div>
+          <p>Single, bilateral, or robotic-assisted joint replacement with guided post-surgery physiotherapy stays.</p>
+          <button class="directory-cta" type="button" data-treatment-select="Total Knee / Hip Replacement">Get Free Estimate ↓</button>
+        </article>
+
+        <article class="treatment-card">
+          <div class="treatment-card-top">
+            <span class="treatment-kicker">ONCOLOGY</span>
+            <span class="treatment-stay">Plan-based stay</span>
+          </div>
+          <h3>Cancer Surgery, Radiation &amp; Chemo</h3>
+          <div class="treatment-price">Indicative from <strong>$3,500 – $9,000</strong></div>
+          <p>Multidisciplinary tumour boards, IMRT/IGRT radiation, PET-CT diagnostics, and surgical oncology.</p>
+          <button class="directory-cta" type="button" data-treatment-select="Oncology / Cancer Care">Get Free Estimate ↓</button>
+        </article>
+
+        <article class="treatment-card">
+          <div class="treatment-card-top">
+            <span class="treatment-kicker">SPINE &amp; NEURO</span>
+            <span class="treatment-stay">~10–15 days stay</span>
+          </div>
+          <h3>Slip Disc, Spine Fusion &amp; Neurosurgery</h3>
+          <div class="treatment-price">Indicative from <strong>$3,500 – $7,800</strong></div>
+          <p>Minimally invasive microdiscectomy, spinal decompression, brain tumour surgery, and neuro-rehab.</p>
+          <button class="directory-cta" type="button" data-treatment-select="Spine / Neurosurgery">Get Free Estimate ↓</button>
+        </article>
+
+        <article class="treatment-card">
+          <div class="treatment-card-top">
+            <span class="treatment-kicker">TRANSPLANTS</span>
+            <span class="treatment-stay">~28–45 days stay</span>
+          </div>
+          <h3>Kidney &amp; Liver Transplant Programmes</h3>
+          <div class="treatment-price">Indicative from <strong>$12,000 – $28,000</strong></div>
+          <p>Living-donor transplant centres with pre-op legal documentation guidance and recovery apartments.</p>
+          <button class="directory-cta" type="button" data-treatment-select="Kidney / Liver Transplant Coordination">Get Free Estimate ↓</button>
+        </article>
+
+        <article class="treatment-card">
+          <div class="treatment-card-top">
+            <span class="treatment-kicker">SPECIALIST CARE</span>
+            <span class="treatment-stay">~5–14 days stay</span>
+          </div>
+          <h3>IVF, Cataract / LASIK &amp; Dental Implants</h3>
+          <div class="treatment-price">Indicative from <strong>$1,200 – $4,200</strong></div>
+          <p>Transparent single-visit packages for fertility (IVF/ICSI), premium IOL eye care, and All-on-4 implants.</p>
+          <button class="directory-cta" type="button" data-treatment-select="IVF / Eye Care / Dental Implants">Get Free Estimate ↓</button>
+        </article>
+      </div>
+
+      <p class="treatment-disclaimer">
+        Indicative 2025–2026 Indian hospital package benchmarks for general budgeting only — not a formal quotation or clinical guarantee. Final clinical pricing is issued solely by the treating hospital after doctor review.
+      </p>
+    </div>
+  </section>
+
+<!-- UNIFIED LIVE HOSPITALS, DOCTORS, SPECIALITIES & GLOBAL COST EXPLORER -->
+  <section class="section-pad surface-base" id="care-directory" aria-labelledby="care-directory-title">
+    <div class="page-wrap" id="careDirectoryExplorer">
+      <div class="section-header-row">
+        <div>
+          <div class="section-label reveal-up">VERIFIED NETWORK &amp; TRANSPARENCY</div>
+          <h2 class="display-heading reveal-up" id="care-directory-title">Explore Hospitals,<br /><em>Doctors &amp; Specialities.</em></h2>
+        </div>
+        <p class="section-intro reveal-up">
+          Browse participating Indian hospitals, verified medical specialists, clinical departments, and international treatment benchmarks right here — and request a free non-clinical coordination estimate in one click.
+        </p>
+      </div>
+
+      <div class="care-tabs" role="tablist" aria-label="Explore care directory">
+        <button class="care-tab-btn" type="button" role="tab" data-care-tab="hospitals" aria-selected="true">
+          Hospitals <span class="care-tab-count" data-tab-count="hospitals">0</span>
+        </button>
+        <button class="care-tab-btn" type="button" role="tab" data-care-tab="doctors" aria-selected="false">
+          Doctors <span class="care-tab-count" data-tab-count="doctors">0</span>
+        </button>
+        <button class="care-tab-btn" type="button" role="tab" data-care-tab="specialities" aria-selected="false">
+          Specialities <span class="care-tab-count" data-tab-count="specialities">30</span>
+        </button>
+        <button class="care-tab-btn" type="button" role="tab" data-care-tab="costs" aria-selected="false">
+          Global Cost Comparison
+        </button>
+      </div>
+
+      <!-- TAB 1: LIVE HOSPITALS -->
+      <div class="care-panel" data-care-panel="hospitals" role="tabpanel">
+        <div class="directory-toolbar">
+          <div class="directory-search">
+            <input data-directory-search type="search" placeholder="Search hospitals by name, city, address, or speciality…" aria-label="Search hospitals" />
+          </div>
+          <span class="directory-count" data-directory-count aria-live="polite">Loading verified hospitals…</span>
+        </div>
+        <div class="directory-grid" data-directory-list="hospitals">
+          <div class="directory-empty">Loading verified partner hospitals…</div>
+        </div>
+      </div>
+
+      <!-- TAB 2: LIVE DOCTORS -->
+      <div class="care-panel hidden" data-care-panel="doctors" role="tabpanel">
+        <div class="directory-toolbar">
+          <div class="directory-search">
+            <input data-directory-search type="search" placeholder="Search doctors by name, speciality, hospital, or language…" aria-label="Search doctors" />
+          </div>
+          <span class="directory-count" data-directory-count aria-live="polite">Loading verified doctors…</span>
+        </div>
+        <div class="directory-grid" data-directory-list="doctors">
+          <div class="directory-empty">Loading verified specialists…</div>
+        </div>
+      </div>
+
+      <!-- TAB 3: LIVE SPECIALITIES -->
+      <div class="care-panel hidden" data-care-panel="specialities" role="tabpanel">
+        <div class="directory-toolbar">
+          <div class="directory-search">
+            <input data-directory-search type="search" placeholder="Search all specialities: cardiology, cancer, knee, IVF, eye, dental…" aria-label="Search specialities" />
+          </div>
+          <span class="directory-count" data-directory-count aria-live="polite">Loading specialities…</span>
+        </div>
+        <div class="directory-grid" data-directory-list="specialities">
+          <div class="directory-empty">Loading clinical specialities…</div>
+        </div>
+      </div>
+
+      <!-- TAB 4: 28-COUNTRY x 22-PROCEDURE BENCHMARK COMPARISON (DIRECT TO ENQUIRY) -->
+      <div class="care-panel hidden" data-care-panel="costs" role="tabpanel">
+        <div class="compare-explorer" id="medicalCostComparison">
+          <div class="compare-controls">
+            <div class="compare-control-group">
+              <label class="compare-control-label" for="countrySearchInput">Home country (28 countries · searchable)</label>
+              <div class="country-combobox" id="countryCombobox">
+                <div class="search-input-wrap">
+                  <span class="search-input-icon" aria-hidden="true">⌕</span>
+                  <input
+                    class="compare-search-input"
+                    id="countrySearchInput"
+                    type="text"
+                    autocomplete="off"
+                    role="combobox"
+                    aria-expanded="false"
+                    aria-controls="countryDropdownList"
+                    aria-autocomplete="list"
+                    placeholder="Type country: USA, UK, UAE, Qatar, Nigeria..."
+                    value="United States"
+                  />
+                  <button class="search-clear-btn" id="countryClearBtn" type="button" aria-label="Clear country search">×</button>
+                </div>
+                <div class="country-dropdown" id="countryDropdownList" role="listbox" aria-label="Matching countries"></div>
+              </div>
+              <div class="country-quick-chips" id="countryQuickChips" aria-label="Popular countries"></div>
+            </div>
+
+            <div class="compare-control-group">
+              <span class="compare-control-label">Indian hospital tier</span>
+              <div class="tier-pills" role="group" aria-label="Select Indian hospital tier">
+                <button class="tier-pill" type="button" data-tier="normal" aria-pressed="false">
+                  <strong>Normal</strong>
+                  <small>Tier-2 NABH</small>
+                </button>
+                <button class="tier-pill" type="button" data-tier="good" aria-pressed="true">
+                  <strong>Good</strong>
+                  <small>Multi-Specialty</small>
+                </button>
+                <button class="tier-pill" type="button" data-tier="best" aria-pressed="false">
+                  <strong>Best</strong>
+                  <small>NABH Metro</small>
+                </button>
+                <button class="tier-pill" type="button" data-tier="excellent" aria-pressed="false">
+                  <strong>Excellent</strong>
+                  <small>JCI Flagship</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="compare-control-group">
+              <span class="compare-control-label">Display currency</span>
+              <div class="currency-switch" role="group" aria-label="Comparison display currency">
+                <button class="currency-btn" type="button" data-compare-currency="USD" aria-pressed="true">USD</button>
+                <button class="currency-btn" type="button" data-compare-currency="INR" aria-pressed="false">INR</button>
+                <button class="currency-btn" type="button" data-compare-currency="GBP" aria-pressed="false">GBP</button>
+                <button class="currency-btn" type="button" data-compare-currency="EUR" aria-pressed="false">EUR</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="compare-kpis" aria-live="polite">
+            <div class="compare-kpi">
+              <span class="compare-kpi-label" id="kpiHomeLabel">United States Private Benchmark</span>
+              <strong class="compare-kpi-value" id="kpiHomeValue">$120,000 – $150,000</strong>
+              <span class="compare-kpi-sub" id="kpiProcNote">Heart Bypass Surgery (CABG)</span>
+            </div>
+            <div class="compare-kpi">
+              <span class="compare-kpi-label" id="kpiExclLabel">India (Good) · Treatment Only</span>
+              <strong class="compare-kpi-value" id="kpiExclValue">$5,000 – $8,000</strong>
+              <span class="compare-kpi-sub" id="kpiExclDiff">~95% lower benchmark (excl. flights &amp; stay)</span>
+            </div>
+            <div class="compare-kpi is-highlight">
+              <span class="compare-kpi-label">India · All-In Est. (Incl. Flights, Stay &amp; Transfers)</span>
+              <strong class="compare-kpi-value" id="kpiInclValue">$7,820 – $11,920</strong>
+              <span class="compare-kpi-sub" id="kpiInclDiff">~92% lower all-in (incl. flights &amp; 21-night stay)</span>
+            </div>
+          </div>
+
+          <div class="tier-compare-strip">
+            <div class="tier-compare-head">
+              <strong id="tierStripHeading">All 4 Indian Hospital Tiers for Heart Bypass Surgery (CABG)</strong>
+              <span>Click any tier to update comparison</span>
+            </div>
+            <div class="tier-bars" id="tierCompareBars"></div>
+          </div>
+
+          <div class="issue-filter-bar">
+            <div class="issue-search-row">
+              <div class="issue-search-box">
+                <label class="sr-only" for="issueSearchInput">Search medical issue, symptom or surgery</label>
+                <div class="search-input-wrap">
+                  <span class="search-input-icon" aria-hidden="true">⌕</span>
+                  <input
+                    class="compare-search-input"
+                    id="issueSearchInput"
+                    type="text"
+                    autocomplete="off"
+                    placeholder="Search: heart, cancer, knee, spine, eye, IVF, kidney..."
+                  />
+                  <button class="search-clear-btn" id="issueClearBtn" type="button" aria-label="Clear procedure search">×</button>
+                </div>
+              </div>
+              <span class="issue-count-label" id="issueCountLabel" aria-live="polite">Showing 22 of 22 procedures</span>
+            </div>
+            <div class="specialty-pills" id="specialtyPills" role="group" aria-label="Filter by medical specialty"></div>
+          </div>
+
+          <div class="compare-table-wrap">
+            <table class="compare-table" aria-label="Indicative international surgical cost benchmark comparison">
+              <thead>
+                <tr>
+                  <th scope="col">Procedure / Medical Issue</th>
+                  <th scope="col" id="colCountryHeader">USA Benchmark</th>
+                  <th scope="col" id="colIndiaExclHeader">India (Good) · Excl. Travel</th>
+                  <th scope="col">India · Incl. Travel &amp; Stay</th>
+                  <th scope="col">Est. Difference &amp; Quote</th>
+                </tr>
+              </thead>
+              <tbody id="compareTableBody"></tbody>
+            </table>
+          </div>
+
+          <p class="compare-footnote">
+            <strong>Important transparency note:</strong> Figures above are indicative 2025–2026 published international private-pay and NABH/JCI hospital benchmark ranges for general budgeting education only — they are <strong>not</strong> formal quotations or guaranteed savings percentages. Final clinical pricing is issued solely by the treating hospital after reviewing medical records.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad surface-alt" id="how-it-works">
+    <div class="page-wrap">
+      <div class="section-header-row">
+        <div>
+          <div class="section-label reveal-up">THE PATIENT JOURNEY</div>
+          <h2 class="display-heading reveal-up">From first question<br /><em>to safe return home.</em></h2>
+        </div>
+        <p class="section-intro reveal-up">The treating hospital remains solely responsible for clinical review, medical records, and patient care.</p>
+      </div>
+
+      <div class="steps-grid">
+        <article class="step-card reveal-up">
+          <span class="step-num">01</span>
+          <h3>Initial travel enquiry</h3>
+          <p>Share your broad destination, preferred Indian city, and timeline. Never paste medical reports into a public web form.</p>
+        </article>
+        <article class="step-card reveal-up">
+          <span class="step-num">02</span>
+          <h3>Hospital desk link</h3>
+          <p>With your consent, we introduce you to the hospital's official international-patient team for clinical review and estimates.</p>
+        </article>
+        <article class="step-card reveal-up">
+          <span class="step-num">03</span>
+          <h3>Itemised trip plan</h3>
+          <p>Review the hospital's quote alongside itemised flight, visa, stay, transfer, and Varuna coordination costs.</p>
+        </article>
+        <article class="step-card reveal-up">
+          <span class="step-num">04</span>
+          <h3>On-ground coordination</h3>
+          <p>We arrange airport reception, hospital-adjacent stays, local transport, and post-discharge departure travel.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad surface-base" id="medical-faq">
+    <div class="page-wrap">
+      <div class="section-label reveal-up">FREQUENTLY ASKED QUESTIONS</div>
+      <h2 class="display-heading reveal-up">Important clarity for<br /><em>patients &amp; families.</em></h2>
+
+      <div class="faq-list">
+        <details class="faq-item reveal-up">
+          <summary>Does Varuna Health provide medical advice or recommend treatments? <span class="faq-icon" aria-hidden="true">+</span></summary>
+          <div class="faq-body"><p>No. We provide strictly non-clinical logistics and coordination. All clinical evaluations, treatment recommendations, hospital pricing, and medical care are provided exclusively by qualified hospitals and doctors.</p></div>
+        </details>
+        <details class="faq-item reveal-up">
+          <summary>Should I send medical reports or scans through this website? <span class="faq-icon" aria-hidden="true">+</span></summary>
+          <div class="faq-body"><p>No. Please do not enter sensitive health records or clinical reports into the general enquiry form. Once our coordinator connects with you, any required clinical documents are shared directly with the hospital's designated international-patient desk through a consent-based channel.</p></div>
+        </details>
+        <details class="faq-item reveal-up">
+          <summary>How is Varuna's coordination fee charged? <span class="faq-icon" aria-hidden="true">+</span></summary>
+          <div class="faq-body"><p>Our coordination fee is always disclosed separately in writing before you confirm any arrangement. Hospital bills are paid directly to the treating hospital as per their official billing process.</p></div>
+        </details>
+        <details class="faq-item reveal-up">
+          <summary>Can you arrange accommodation for family members or attendants? <span class="faq-icon" aria-hidden="true">+</span></summary>
+          <div class="faq-body"><p>Yes. We coordinate hospital-adjacent hotels, serviced apartments with kitchenettes for longer recovery stays, and local transfers tailored to the number of attendants travelling with the patient.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad surface-alt" id="medical-enquiry">
+    <div class="page-wrap contact-layout">
+      <div>
+        <div class="section-label reveal-up">MEDICAL COORDINATION DESK</div>
+        <h2 class="display-heading reveal-up">Organise the<br /><em>practical details.</em></h2>
+        <p class="section-intro reveal-up">Start with a non-clinical logistics enquiry. Our team will walk you through how hospital introductions, travel planning, and transparent coordination fees work.</p>
+        <div class="notice-panel reveal-up">
+          <strong>Privacy reminder:</strong> Share only general travel preferences (city, tentative month, number of travellers). Keep medical reports and diagnostic files private until a secure, consent-based hospital channel is arranged.
+        </div>
+        <div class="contact-info-card reveal-up">
+          <div class="contact-seal-row">
+            <img src="assets/varuna-logo/varuna-mark-128.webp" alt="Varuna emblem" width="48" height="48" loading="lazy" />
+            <div>
+              <strong>Varuna Health</strong>
+              <span>Non-Clinical Coordination Desk</span>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <span>COORDINATION DESK PHONE</span>
+            <strong><a href="tel:+919335566600">+91 93355 66600</a></strong>
+            <p>Direct telephone access to our Prayagraj office.</p>
+          </div>
+        </div>
+      </div>
+
+      <form class="enquiry-form reveal-up" id="medicalEnquiryForm" data-enquiry-form data-default-service="Varuna Health" novalidate>
+  <div class="form-heading">
+    <div class="section-label section-label-light">FAST FREE DESK · NO LOGIN</div>
+    <h3>Get a free hospital estimate</h3>
+    <p>Free non-clinical coordination — hospital opinions & travel logistics in 24–48 hrs.</p>
+  </div>
+
+  <div class="hp-field" aria-hidden="true">
+    <label>Leave this field blank<input type="text" name="company_website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  <div class="form-row">
+    <label class="form-field">
+      <span class="form-field-label">Your name *</span>
+      <input type="text" name="name" autocomplete="name" minlength="2" maxlength="120" placeholder="Full name" required />
+    </label>
+    <label class="form-field">
+      <span class="form-field-label">Phone / WhatsApp *</span>
+      <input type="tel" name="phone" autocomplete="tel" minlength="6" maxlength="32" placeholder="+91 / +44 / +1 ..." required />
+    </label>
+  </div>
+
+  <div class="form-row">
+    <label class="form-field">
+      <span class="form-field-label">Service / Treatment *</span>
+      <select name="service" required>
+        <option value="Varuna Health" selected>Varuna Health — Hospital &amp; Doctor Estimate</option>
+        <option value="Cardiac / Heart Care">Cardiac / Heart Surgery</option>
+        <option value="Orthopaedics / Joint Replacement">Orthopaedics / Knee or Hip Replacement</option>
+        <option value="Oncology / Cancer Care">Oncology / Cancer Care</option>
+        <option value="Spine / Neurology">Spine &amp; Neurosurgery</option>
+        <option value="Organ Transplant">Liver / Kidney Transplant</option>
+        <option value="IVF / Eye / Dental">IVF, Eye or Dental Care</option>
+        <option value="Medical Visa &amp; Travel">Medical Visa &amp; Airport Support</option>
+      </select>
+    </label>
+    <label class="form-field">
+      <span class="form-field-label">Email (optional)</span>
+      <input type="email" name="email" autocomplete="email" maxlength="160" placeholder="Optional — for written quote" />
+    </label>
+  </div>
+
+  <label class="form-field">
+    <span class="form-field-label">How can we help? *</span>
+    <textarea name="message" rows="3" minlength="6" maxlength="2000" placeholder="Share treatment needed, preferred Indian city (if any), and tentative month — please do not paste clinical reports here..." required></textarea>
+  </label>
+
+  <label class="consent-check">
+    <input type="checkbox" name="consent" required />
+    <span>I consent to Varuna Health contacting me regarding non-clinical hospital and travel coordination. I will not attach medical reports in this initial form.</span>
+  </label>
+
+  <button class="btn btn-gold form-submit" type="submit">
+    Get Free Estimate <span class="btn-arrow" aria-hidden="true">↗</span>
+  </button>
+
+  <p class="form-status" role="status" aria-live="polite">
+    100% free coordination · Official reply on WhatsApp or phone within 24 hours.
+  </p>
+</form>
+    </div>
+  </section>
+</main>
+
+<button class="side-rail-mobile-trigger" type="button" data-side-rail-mobile aria-expanded="false" aria-controls="pageSideRail">
+  ☰ On this page
+</button>
+<aside class="side-rail-nav" id="pageSideRail" data-side-rail aria-label="On this page sections">
+  <div class="side-rail-head">
+    <span class="side-rail-title">On this page</span>
+    <button class="side-rail-toggle" type="button" data-side-rail-toggle aria-pressed="true" aria-label="Switch side menu between Auto and Closed" title="Switch between Auto-open on scroll and Closed">
+      <span data-rail-icon aria-hidden="true">⚡</span><span class="side-rail-toggle-text" data-rail-mode-label>Auto</span>
+    </button>
+  </div>
+  <nav class="side-rail-list">
+    <a class="side-rail-link is-active" href="#health-overview" title="Overview"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Overview</span></a>
+    <a class="side-rail-link" href="#popular-treatments" title="Treatments"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Treatments</span></a>
+    <a class="side-rail-link" href="#care-directory" data-jump-tab="hospitals" title="Hospitals"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Hospitals</span></a>
+    <a class="side-rail-link" href="#care-directory" data-jump-tab="doctors" title="Doctors"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Doctors</span></a>
+    <a class="side-rail-link" href="#care-directory" data-jump-tab="specialities" title="Specialities"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Specialities</span></a>
+    <a class="side-rail-link" href="#care-directory" data-jump-tab="costs" title="Cost Guide"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Cost Guide</span></a>
+    <a class="side-rail-link" href="#how-it-works" title="How It Works"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">How It Works</span></a>
+    <a class="side-rail-link" href="#medical-faq" title="FAQs"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">FAQs</span></a>
+    <a class="side-rail-link" href="#medical-enquiry" title="Free Estimate"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Free Estimate</span></a>
+  </nav>
+</aside>
+
+<footer class="site-footer">
+  <div class="page-wrap footer-main">
+    <div class="footer-brand-block">
+      <a class="brand" href="index.html" aria-label="Varuna Travels home">
+        <img
+          class="brand-mark brand-mark-footer"
+          src="assets/varuna-logo/varuna-mark-128.webp"
+          alt="Varuna emblem"
+          width="44"
+          height="44"
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="brand-type">VARUNA TRAVELS<span class="brand-dot">.</span><small>EST. 1974 · PRAYAGRAJ</small></span>
+      </a>
+      <p>Trusted travel planning, medical travel coordination (Varuna Health), and sacred temple journeys (Varuna Yatra) — anchored from Civil Lines, Prayagraj since 1974.</p>
+    </div>
+
+    <div class="footer-col">
+      <strong>SERVICES</strong>
+      <a href="varuna-travels.html">Varuna Travels (Flights &amp; Visas)</a>
+      <a href="medical-assist.html">Varuna Health (Hospitals &amp; Doctors)</a>
+      <a href="varuna-yatra.html">Varuna Yatra (Sacred Temples)</a>
+      <a href="varuna-travels.html#passport-visa">Passport &amp; Visa Desk</a>
+    </div>
+
+    <div class="footer-col">
+      <strong>VARUNA HEALTH</strong>
+      <a href="hospitals.html">Find Hospitals</a>
+      <a href="doctors.html">Find Doctors</a>
+      <a href="specialities.html">30+ Specialities</a>
+      <a href="patient-journey.html">Patient Journey</a>
+      <a href="reviews.html">Google Reviews (4.7 ★)</a>
+    </div>
+
+    <div class="footer-col">
+      <strong>PRAYAGRAJ DESK</strong>
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=Varuna+Travels+5+Tulsiani+Plaza+Civil+Lines+Prayagraj" target="_blank" rel="noopener noreferrer">5, Tulsiani Plaza, Civil Lines, Prayagraj ↗</a>
+      <a href="tel:+919335566600">+91 93355 66600 (Mon–Sat, 10 AM–8 PM)</a>
+      <a href="https://wa.me/919335566600?text=Hello%20Varuna%20Travels%2C%20I%20would%20like%20assistance." target="_blank" rel="noopener noreferrer">WhatsApp Desk ↗</a>
+      <a href="about.html">About Us</a>
+      <a href="partners.html">Partners</a>
+      <a href="privacy.html">Privacy Notice</a>
+      <a href="portal/login.html">Staff Desk ↗</a>
+    </div>
+  </div>
+
+  <div class="page-wrap footer-bottom">
+    <span>© <span id="year"></span> VARUNA TRAVELS · VARUNA HEALTH · VARUNA YATRA</span>
+    <span>CIVIL LINES, PRAYAGRAJ · EST. 1974</span>
+    <a href="#top">BACK TO TOP ↑</a>
+  </div>
+
+  <p class="site-disclaimer page-wrap">
+    Varuna Travels (5, Tulsiani Plaza, M.G. Marg, Civil Lines, Prayagraj – 211001, Uttar Pradesh, India). Varuna Health provides strictly non-clinical travel and logistics facilitation; all medical diagnosis, treatment decisions, and clinical care remain exclusively with qualified hospitals and doctors.
+  </p>
+</footer>
+</body>
+</html>

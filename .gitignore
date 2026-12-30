@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+**/target/
+**/.idea/
+**/.vscode/
+**/varuna-private-documents/
+**/private-documents/
+*.log
+.DS_Store

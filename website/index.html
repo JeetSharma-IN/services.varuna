@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="description" content="VARUNA brings together Varuna Travels, Varuna Health, and Varuna Yatra — specialist travel, international patient coordination, and bespoke journeys from Prayagraj, India." />
+  <meta property="og:title" content="VARUNA — One Connected Team. Three Specialist Divisions." />
+  <meta property="og:description" content="VARUNA brings together Varuna Travels, Varuna Health, and Varuna Yatra — specialist travel, international patient coordination, and bespoke journeys from Prayagraj, India." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/varuna-logo/varuna-mark-512.png" />
+  <title>VARUNA — One Connected Team. Three Specialist Divisions.</title>
+  <link rel="icon" href="assets/varuna-logo/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/varuna-logo/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/varuna-logo/favicon-16.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="assets/varuna-logo/varuna-mark-512.png" />
+  <link rel="manifest" href="site.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <script src="assets/js/theme-init.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@500;600;700;800&amp;family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=10.4" />
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/ScrollTrigger.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/ScrollToPlugin.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="api-config.js"></script>
+  <script defer src="script.js?v=10.4"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TravelAgency", "name": "Varuna Travels", "foundingDate": "1974", "telephone": "+91-93355-66600", "description": "Established in 1974 in Prayagraj, offering flights, holidays, passport and visa assistance, Varuna Health medical travel coordination, and Varuna Yatra sacred journeys.", "address": {"@type": "PostalAddress", "streetAddress": "5, Tulsiani Plaza, M.G. Marg, Civil Lines", "addressLocality": "Prayagraj", "addressRegion": "Uttar Pradesh", "postalCode": "211001", "addressCountry": "IN"}}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
+
+<header class="site-header" id="top">
+  <div class="nav-shell">
+    <a class="brand" href="index.html" aria-label="VARUNA TRAVELS home">
+      <img
+        class="brand-mark"
+        src="assets/varuna-logo/varuna-mark-128.webp"
+        alt="Varuna emblem"
+        width="38"
+        height="38"
+        decoding="async"
+      />
+      <span class="brand-type">VARUNA TRAVELS<span class="brand-dot">.</span><small>EST. 1974 · PRAYAGRAJ</small></span>
+    </a>
+
+    <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+      <a class="nav-link" href="varuna-travels.html">Travels</a>
+
+      <div class="nav-dropdown" id="servicesDropdown">
+        <button class="nav-dropdown-trigger" id="servicesDropdownBtn" type="button" aria-expanded="false" aria-controls="servicesMenu">
+          Varuna Health <span class="nav-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="nav-dropdown-menu" id="servicesMenu" role="region" aria-label="Varuna Health hospitals, doctors and specialities">
+          <a class="nav-dropdown-item" href="medical-assist.html">
+            <span class="nav-item-badge" aria-hidden="true">01</span>
+            <div>
+              <strong>Varuna Health Overview</strong>
+              <span>Hospitals, doctors, costs &amp; patient coordination</span>
+            </div>
+          </a>
+          <a class="nav-dropdown-item" href="hospitals.html">
+            <span class="nav-item-badge" aria-hidden="true">02</span>
+            <div>
+              <strong>Find Hospitals</strong>
+              <span>Verified Indian hospitals with photos &amp; addresses</span>
+            </div>
+          </a>
+          <a class="nav-dropdown-item" href="doctors.html">
+            <span class="nav-item-badge" aria-hidden="true">03</span>
+            <div>
+              <strong>Find Doctors</strong>
+              <span>Specialists, qualifications &amp; consultation help</span>
+            </div>
+          </a>
+          <a class="nav-dropdown-item" href="specialities.html">
+            <span class="nav-item-badge" aria-hidden="true">04</span>
+            <div>
+              <strong>30+ Specialities</strong>
+              <span>Cardiology, Oncology, Ortho, Eye, IVF &amp; more</span>
+            </div>
+          </a>
+          <a class="nav-dropdown-item" href="patient-journey.html">
+            <span class="nav-item-badge" aria-hidden="true">05</span>
+            <div>
+              <strong>Patient Journey</strong>
+              <span>Step-by-step travel, visa &amp; recovery support</span>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <a class="nav-link" href="varuna-yatra.html">Varuna Yatra</a>
+      <a class="nav-link" href="reviews.html">Reviews</a>
+      <a class="nav-link" href="about.html">About</a>
+      <a class="nav-cta" href="contact.html">Free Quote <span aria-hidden="true">↗</span></a>
+    </nav>
+
+    <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme">
+      <span class="theme-toggle-track" aria-hidden="true">
+        <span class="theme-toggle-thumb">
+          <span class="theme-sun">☀</span>
+          <span class="theme-moon">☾</span>
+        </span>
+      </span>
+      <span class="theme-toggle-label" id="themeLabel">LIGHT</span>
+    </button>
+
+    <button class="menu-toggle" id="menuToggle" type="button" aria-controls="mainNav" aria-expanded="false" aria-label="Open navigation">
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <!-- HERO + INTERACTIVE VARUNA HUB FLOWCHART -->
+  <section class="home-hero" id="home-top">
+    <div class="hero-backdrop" aria-hidden="true"></div>
+    <img
+      class="hero-bg-photo"
+      src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&amp;fit=crop&amp;w=1800&amp;q=80"
+      alt=""
+      aria-hidden="true"
+      fetchpriority="high"
+    />
+
+    <div class="hero-layout page-wrap">
+      <div class="hero-copy">
+        <div class="eyebrow eyebrow-light" data-hero-animate>
+          <span class="eyebrow-dot"></span> ROOTED IN PRAYAGRAJ · OPEN TO THE WORLD
+        </div>
+        <h1 class="hero-title" data-hero-animate>
+          One connected team.<br /><em>Three ways we help.</em>
+        </h1>
+        <p class="hero-lede" data-hero-animate>
+          Flights, passports &amp; visas, accredited Indian hospital coordination (Varuna Health), and peaceful temple journeys (Varuna Yatra) — backed by our Civil Lines, Prayagraj desk since 1974.
+        </p>
+        <div class="hero-actions" data-hero-animate>
+          <a class="btn btn-gold" href="#services-deck">
+            Explore our divisions <span class="btn-arrow" aria-hidden="true">↓</span>
+          </a>
+          <a class="text-link text-link-light" href="about.html">
+            Discover our story <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <div class="hero-proof" data-hero-animate>
+          <span class="proof-line"></span>
+          <span>PHYSICAL DESK IN PRAYAGRAJ</span>
+          <span class="proof-sep">·</span>
+          <span>TRANSPARENT ITEMISED QUOTES</span>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE VARUNA HUB FLOWCHART WITH OFFICIAL EMBLEM -->
+      <div class="hero-network" aria-label="Varuna three-division service structure">
+        <div class="network-orbit" aria-hidden="true"></div>
+        <div class="network-orbit network-orbit-b" aria-hidden="true"></div>
+
+        <div class="network-hub" data-hero-animate>
+          <span class="hub-overline">A VARUNA COLLECTIVE</span>
+          <img
+            class="hub-emblem"
+            src="assets/varuna-logo/varuna-mark.webp"
+            alt="Varuna official emblem"
+            width="68"
+            height="68"
+            fetchpriority="high"
+          />
+          <strong>VARUNA<span>.</span></strong>
+          <small>TRAVEL · HEALTH · YATRA</small>
+        </div>
+
+        <svg class="network-lines" viewBox="0 0 900 110" preserveAspectRatio="none" aria-hidden="true">
+          <path class="connector-trunk" d="M450 0 V38"></path>
+          <path class="connector-branch branch-1" d="M450 38 C450 64 150 54 150 104"></path>
+          <path class="connector-branch branch-2" d="M450 38 V104"></path>
+          <path class="connector-branch branch-3" d="M450 38 C450 64 750 54 750 104"></path>
+          <circle class="connector-node node-1" cx="150" cy="104" r="5"></circle>
+          <circle class="connector-node node-2" cx="450" cy="104" r="5"></circle>
+          <circle class="connector-node node-3" cx="750" cy="104" r="5"></circle>
+        </svg>
+
+        <div class="network-cards">
+          <article class="network-card" data-branch="1" data-hero-animate>
+            <div class="network-card-top">
+              <span>01 / TRAVEL</span>
+              <span class="network-icon" aria-hidden="true">↗</span>
+            </div>
+            <div class="network-card-name">VARUNA <strong>TRAVELS</strong></div>
+            <div class="network-card-category">FLIGHTS · PASSPORTS · VISAS · TOURS</div>
+            <p class="network-card-desc">Flights, stays, tours, corporate travel, plus passport &amp; visa assistance.</p>
+            <div class="network-card-actions">
+              <a class="network-card-link" href="varuna-travels.html">Explore <span aria-hidden="true">↗</span></a>
+              <button class="network-detail-toggle" type="button" aria-expanded="false">Details +</button>
+            </div>
+            <div class="network-hover-detail">
+              <ul>
+                <li>Domestic &amp; international flights</li>
+                <li>Passport filing &amp; visa assistance</li>
+                <li>Corporate &amp; ground transport</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="network-card" data-branch="2" data-hero-animate>
+            <div class="network-card-top">
+              <span>02 / CARE</span>
+              <span class="network-icon" aria-hidden="true">＋</span>
+            </div>
+            <div class="network-card-name">VARUNA <strong>HEALTH</strong></div>
+            <div class="network-card-category">NON-CLINICAL FACILITATION</div>
+            <p class="network-card-desc">Organising hospital communication, medical visas, stays, and transfers in India.</p>
+            <div class="network-card-actions">
+              <a class="network-card-link" href="medical-assist.html">Explore <span aria-hidden="true">↗</span></a>
+              <button class="network-detail-toggle" type="button" aria-expanded="false">Details +</button>
+            </div>
+            <div class="network-hover-detail">
+              <ul>
+                <li>Hospital desk &amp; estimate coordination</li>
+                <li>Medical visa &amp; attendant logistics</li>
+                <li>Recovery stays &amp; airport transfers</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="network-card" data-branch="3" data-hero-animate>
+            <div class="network-card-top">
+              <span>03 / YATRA</span>
+              <span class="network-icon" aria-hidden="true">✧</span>
+            </div>
+            <div class="network-card-name">VARUNA <strong>YATRA</strong></div>
+            <div class="network-card-category">SACRED TEMPLES · PILGRIMAGE</div>
+            <p class="network-card-desc">Peaceful family &amp; senior-friendly journeys to Sangam, Ayodhya, Kashi, Char Dham &amp; Jyotirlingas.</p>
+            <div class="network-card-actions">
+              <a class="network-card-link" href="varuna-yatra.html">Explore <span aria-hidden="true">↗</span></a>
+              <button class="network-detail-toggle" type="button" aria-expanded="false">Details +</button>
+            </div>
+            <div class="network-hover-detail">
+              <ul>
+                <li>Prayagraj, Ayodhya &amp; Kashi circuits</li>
+                <li>Char Dham &amp; Jyotirlinga routes</li>
+                <li>Clean stays &amp; elder-friendly pacing</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-bottom-line page-wrap">
+      <span>VARUNA TRAVELS · EST. 1974 · PRAYAGRAJ</span>
+      <span>SCROLL TO EXPLORE DIVISIONS ↓</span>
+    </div>
+  </section>
+
+  <!-- QUICK-JUMP ACTION STRIP (1-CLICK ACCESS FOR VISITORS) -->
+  <section class="quick-strip" id="quick-start" aria-label="Quick service shortcuts">
+    <div class="page-wrap quick-strip-grid">
+      <a class="quick-tile" href="varuna-travels.html#travels-enquiry">
+        <span class="quick-tile-kicker">01 · TRAVEL</span>
+        <strong>Flights, Hotels &amp; Tours</strong>
+        <small>Compare clear routes &amp; holiday plans →</small>
+      </a>
+      <a class="quick-tile" href="varuna-travels.html#passport-visa">
+        <span class="quick-tile-kicker">02 · DOCUMENTS</span>
+        <strong>Passport &amp; Visa Desk</strong>
+        <small>Fresh/renewal passports &amp; global visas →</small>
+      </a>
+      <a class="quick-tile" href="medical-assist.html#care-directory">
+        <span class="quick-tile-kicker">03 · MEDICAL CARE</span>
+        <strong>Hospitals &amp; Doctors</strong>
+        <small>Browse hospitals, specialists &amp; costs →</small>
+      </a>
+      <a class="quick-tile quick-tile-wa" href="https://wa.me/919335566600?text=Hello%20Varuna%20Travels%2C%20I%20need%20help%20with%20a%20booking%20or%20enquiry." target="_blank" rel="noopener noreferrer">
+        <span class="quick-tile-kicker">FASTEST REPLY</span>
+        <strong>WhatsApp Desk · +91 93355 66600</strong>
+        <small>Message our Prayagraj desk directly ↗</small>
+      </a>
+    </div>
+  </section>
+
+  <!-- 01 / PINNED SCROLL-DRIVEN SERVICE SHOWCASE -->
+  <section class="section-pad surface-base" id="services-deck" aria-labelledby="showcase-title">
+    <div class="page-wrap showcase-heading">
+      <div>
+        <div class="section-label reveal-up">01 / THREE SPECIALIST DIVISIONS</div>
+        <h2 class="display-heading reveal-up" id="showcase-title">
+          Different needs.<br /><em>One accountable desk.</em>
+        </h2>
+      </div>
+      <p class="section-intro reveal-up">
+        Each division operates with its own workflow, vendor network, and transparent pricing — backed by one real team in Prayagraj.
+      </p>
+    </div>
+
+    <div class="page-wrap showcase-deck" data-scroll-deck aria-label="Varuna service divisions showcase">
+      <article class="showcase-card" data-deck-card role="group" aria-roledescription="slide" aria-label="Varuna Travels">
+        <div class="showcase-visual media-frame">
+          <img
+            src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&amp;fit=crop&amp;w=1400&amp;q=84"
+            alt="Aircraft wing above sunlit clouds during an international flight"
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="visual-badge">01 / VARUNA TRAVELS</span>
+          <span class="visual-caption">THE JOURNEY, WELL PLANNED</span>
+        </div>
+        <div class="showcase-copy">
+          <div class="showcase-kicker">DIVISION 01 · TRAVEL DESK</div>
+          <h3>Varuna <em>Travels.</em></h3>
+          <p>Practical, human-led coordination for domestic and international flights, hotel bookings, curated holidays, visa documentation, and corporate travel.</p>
+          <ul class="feature-bullets">
+            <li>Domestic &amp; international air ticketing</li>
+            <li>Passport applications, renewals &amp; visa filing</li>
+            <li>Corporate accounts &amp; ground transport</li>
+          </ul>
+          <a class="btn btn-brand" href="varuna-travels.html">
+            Explore Varuna Travels <span class="btn-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="showcase-card" data-deck-card role="group" aria-roledescription="slide" aria-label="Varuna Health">
+        <div class="showcase-visual media-frame media-frame-medical">
+          <img
+            src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&amp;fit=crop&amp;w=1400&amp;q=84"
+            alt="Calm modern hospital reception and atrium"
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="visual-badge">02 / VARUNA HEALTH</span>
+          <span class="visual-caption">CARE LOGISTICS, SIMPLIFIED</span>
+        </div>
+        <div class="showcase-copy">
+          <div class="showcase-kicker">DIVISION 02 · PATIENT FACILITATION</div>
+          <h3>Varuna <em>Health.</em></h3>
+          <p>Non-clinical coordination helping international patients connect with hospitals in India, gather official estimates, arrange medical visas, and settle comfortably.</p>
+          <ul class="feature-bullets">
+            <li>Hospital international-desk coordination</li>
+            <li>Medical visa &amp; attendant flight support</li>
+            <li>Nearby recovery stays &amp; airport transfers</li>
+          </ul>
+          <a class="btn btn-brand" href="medical-assist.html">
+            Explore Varuna Health <span class="btn-arrow" aria-hidden="true">↗</span>
+          </a>
+          <small class="showcase-note">Clinical diagnosis, treatment decisions, and care remain solely with qualified hospitals and doctors.</small>
+        </div>
+      </article>
+
+      <article class="showcase-card" data-deck-card role="group" aria-roledescription="slide" aria-label="Varuna Yatra">
+        <div class="showcase-visual media-frame media-frame-luxury">
+          <img
+            src="https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&amp;fit=crop&amp;w=1400&amp;q=84"
+            alt="Sacred temple lamps and riverfront ghats at sunrise in India"
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="visual-badge">03 / VARUNA YATRA</span>
+          <span class="visual-caption">DEVOTION WITHOUT STRESS</span>
+        </div>
+        <div class="showcase-copy">
+          <div class="showcase-kicker">DIVISION 03 · SACRED PILGRIMAGE</div>
+          <h3>Varuna <em>Yatra.</em></h3>
+          <p>Calm, well-paced temple and spiritual journeys across India — thoughtfully arranged for elders and families with clean stays, pure-veg options, and dependable AC vehicles.</p>
+          <ul class="feature-bullets">
+            <li>Prayagraj Sangam, Ayodhya &amp; Kashi Vishwanath</li>
+            <li>Char Dham, Jyotirlingas &amp; South India temples</li>
+            <li>Senior-friendly pacing &amp; clean AC travel</li>
+          </ul>
+          <a class="btn btn-brand" href="varuna-yatra.html">
+            Explore Varuna Yatra <span class="btn-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PASSPORT & VISA ASSISTANCE SPOTLIGHT (HIGH VISIBILITY) -->
+  <section class="section-pad surface-alt" id="passport-visa" aria-labelledby="passport-visa-title">
+    <div class="page-wrap value-grid">
+      <div>
+        <div class="section-label reveal-up">PASSPORT &amp; VISA DESK · PRAYAGRAJ</div>
+        <h2 class="display-heading reveal-up" id="passport-visa-title">
+          Passports &amp; visas,<br /><em>sorted without guesswork.</em>
+        </h2>
+        <p class="section-intro reveal-up">
+          Before flights or hospitals come documents. Our Prayagraj desk handles complete end-to-end paperwork assistance for Indian passports and international visas — so forms, appointments, and checklists stay accurate from day one.
+        </p>
+
+        <div class="cost-list reveal-up">
+          <div class="cost-row">
+            <span>Indian Passport Assistance</span>
+            <small>Fresh applications, renewals, Tatkaal &amp; PSK appointments</small>
+          </div>
+          <div class="cost-row">
+            <span>Tourist &amp; Business Visas</span>
+            <small>Checklist review, form filing, cover letters &amp; VFS slots</small>
+          </div>
+          <div class="cost-row">
+            <span>Medical &amp; Attendant Visas</span>
+            <small>Coordinated alongside hospital invitation letters</small>
+          </div>
+          <div class="cost-row">
+            <span>Travel Insurance &amp; Proof Packs</span>
+            <small>Embassy-compliant itineraries, hotel proofs &amp; coverage</small>
+          </div>
+        </div>
+
+        <div class="notice-panel reveal-up">
+          Final passport issuance and visa approval decisions rest solely with the Passport Seva authority, relevant embassy, or consulate. We provide structured documentation and appointment assistance.
+        </div>
+
+        <div class="hero-actions reveal-up">
+          <a class="btn btn-brand" href="contact.html?service=Passport%20%26%20Visa%20Assistance">
+            Start Passport / Visa Enquiry <span class="btn-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="text-link" href="varuna-travels.html#passport-visa">
+            View full document services <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="value-visual media-frame reveal-up">
+        <img
+          src="https://images.unsplash.com/photo-1488085061387-422e29b40080?auto=format&amp;fit=crop&amp;w=1400&amp;q=84"
+          alt="Passport and international travel documents prepared for departure"
+          loading="lazy"
+          decoding="async"
+        />
+        <div class="value-visual-note">
+          <span>DOCUMENTATION DESK</span>
+          <strong>Ready to cross<br />every border.</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 / PRAYAGRAJ ROOTS & HERITAGE -->
+  <section class="legacy-section" id="our-legacy">
+    <div class="legacy-bg" aria-hidden="true">
+      <img
+        src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&amp;fit=crop&amp;w=1800&amp;q=80"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="legacy-overlay" aria-hidden="true"></div>
+    <img
+      class="legacy-watermark"
+      src="assets/varuna-logo/varuna-mark-512.png"
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      decoding="async"
+    />
+
+    <div class="page-wrap">
+      <div class="section-label section-label-light reveal-up">02 / GROUNDED IN REAL PRESENCE</div>
+      <div class="legacy-grid">
+        <h2 class="display-heading reveal-up">
+          Local roots.<br /><em>An international horizon.</em>
+        </h2>
+        <div class="legacy-copy reveal-up">
+          <p>Built on the operating foundation of Varuna Travels at Civil Lines, Prayagraj, the VARUNA collective brings practical travel desk reliability to modern international journeys, medical facilitation, and bespoke luxury coordination.</p>
+          <a class="btn btn-outline-light" href="about.html">
+            Read the Varuna story <span class="btn-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="legacy-stats reveal-up">
+        <div class="legacy-stat">
+          <strong>Civil Lines</strong>
+          <span>Physical office in Prayagraj, India</span>
+        </div>
+        <div class="legacy-stat">
+          <strong>3 Divisions</strong>
+          <span>Travel · Varuna Health · Luxury</span>
+        </div>
+        <div class="legacy-stat">
+          <strong>100% Itemised</strong>
+          <span>Third-party &amp; Varuna fees shown separately</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 / HOW WE WORK -->
+  <section class="section-pad surface-alt">
+    <div class="page-wrap">
+      <div class="section-header-row">
+        <div>
+          <div class="section-label reveal-up">03 / HOW WE WORK</div>
+          <h2 class="display-heading reveal-up">Clarity at every<br /><em>step of the journey.</em></h2>
+        </div>
+        <p class="section-intro reveal-up">No opaque bundles or hidden markups — just a structured, human-led workflow from your first enquiry to safe return.</p>
+      </div>
+
+      <div class="steps-grid">
+        <article class="step-card reveal-up">
+          <span class="step-num">01</span>
+          <h3>Share your goal</h3>
+          <p>Tell us your destination, travel dates, budget expectations, or the type of non-clinical coordination you require.</p>
+        </article>
+        <article class="step-card reveal-up">
+          <span class="step-num">02</span>
+          <h3>We coordinate options</h3>
+          <p>Our desk liaises directly with airlines, hotels, transport operators, or participating hospital international desks.</p>
+        </article>
+        <article class="step-card reveal-up">
+          <span class="step-num">03</span>
+          <h3>Review itemised costs</h3>
+          <p>Compare clear options with inclusions, exclusions, supplier terms, and Varuna's coordination charges shown upfront.</p>
+        </article>
+        <article class="step-card reveal-up">
+          <span class="step-num">04</span>
+          <h3>Travel supported</h3>
+          <p>Once approved, we confirm arrangements and remain your single responsive contact throughout your journey.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 / MEDICAL TRANSPARENCY PREVIEW -->
+  <section class="section-pad surface-base">
+    <div class="page-wrap value-grid">
+      <div class="value-visual media-frame media-frame-medical reveal-up">
+        <img
+          src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&amp;fit=crop&amp;w=1200&amp;q=84"
+          alt="Modern accredited healthcare campus exterior"
+          loading="lazy"
+          decoding="async"
+        />
+        <div class="value-visual-note">
+          <span>PLAN WITH CLARITY</span>
+          <strong>Every cost.<br />In its place.</strong>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label reveal-up">04 / MEDICAL JOURNEY PLANNING</div>
+        <h2 class="display-heading reveal-up">Know the full picture<br /><em>before you decide.</em></h2>
+        <p class="section-intro reveal-up">
+          A hospital treatment quote is only part of travelling abroad for care. Explore verified partner hospitals, specialist doctors, 30+ clinical departments, and transparent international benchmarks directly on our Varuna Health page.
+        </p>
+
+        <div class="cost-list reveal-up">
+          <div class="cost-row">
+            <span>Hospital treatment &amp; diagnostics</span>
+            <small>Quoted directly by the treating hospital</small>
+          </div>
+          <div class="cost-row">
+            <span>Flights &amp; medical visa costs</span>
+            <small>Based on origin country and dates</small>
+          </div>
+          <div class="cost-row">
+            <span>Recovery stay &amp; airport transfers</span>
+            <small>Matched to attendant count and comfort tier</small>
+          </div>
+          <div class="cost-row">
+            <span>Varuna coordination fee</span>
+            <small>Disclosed separately before confirmation</small>
+          </div>
+        </div>
+
+        <div class="notice-panel reveal-up">
+          We never invent treatment prices, promise unsupported percentage savings, or give medical advice. Clinical assessments remain solely with your chosen hospital and doctors.
+        </div>
+
+        <div class="hero-actions reveal-up">
+          <a class="btn btn-brand" href="medical-assist.html#care-directory">
+            Explore Hospitals &amp; Doctors <span class="btn-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 / ASYMMETRIC BENTO GRID: TRUST & ACCOUNTABILITY -->
+  <section class="section-pad surface-alt">
+    <div class="page-wrap">
+      <div class="section-header-row">
+        <div>
+          <div class="section-label reveal-up">05 / BUILT ON ACCOUNTABILITY</div>
+          <h2 class="display-heading reveal-up">Trust is built<br /><em>in the details.</em></h2>
+        </div>
+        <p class="section-intro reveal-up">Designed for international travellers, families, and corporate partners who expect clarity before committing.</p>
+      </div>
+
+      <div class="bento-grid">
+        <article class="bento-card bento-card-wide reveal-up">
+          <span class="bento-tag">01 / TRANSPARENT SCOPE</span>
+          <div>
+            <h3>Clear boundaries. Zero hidden fees.</h3>
+            <p>Every quotation separates what is billed by third-party providers (airlines, hotels, hospitals) from Varuna's coordination charges — alongside cancellation terms and exclusions before you pay.</p>
+          </div>
+        </article>
+
+        <article class="bento-card bento-card-accent reveal-up">
+          <span class="bento-tag">02 / REAL OFFICE</span>
+          <div>
+            <h3>A physical desk in Prayagraj.</h3>
+            <p>Visit or call our team at 5, Tulsiani Plaza, M.G. Marg, Civil Lines, Prayagraj — never an anonymous web form with no phone number.</p>
+          </div>
+        </article>
+
+        <article class="bento-card reveal-up">
+          <span class="bento-tag">03 / PRIVACY BY DESIGN</span>
+          <div>
+            <h3>Consent-first communication.</h3>
+            <p>General website forms never collect sensitive clinical files. Any medical document sharing follows a dedicated, consent-based channel.</p>
+          </div>
+        </article>
+
+        <article class="bento-card bento-card-wide reveal-up">
+          <span class="bento-tag">04 / SINGLE POINT OF CONTACT</span>
+          <div>
+            <h3>One coordinator across flights, stays &amp; ground support.</h3>
+            <p>When plans shift mid-journey, you speak to the coordinator who arranged your itinerary — keeping transfers, stays, and schedules aligned.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 / PARTNERSHIP CTA -->
+    <!-- VERIFIED GOOGLE MAPS RATING BAND (4.7 ★ · 39 REVIEWS) -->
+  <section class="google-proof-band" id="google-reviews" aria-label="Varuna Travels verified Google rating">
+    <div class="page-wrap">
+      <div class="google-proof-card">
+        <div class="google-proof-left">
+          <div class="google-rating-pill">
+            <strong>4.7</strong>
+            <div>
+              <div class="google-stars" aria-label="4.7 out of 5 stars">★★★★★</div>
+              <small>39 Google Reviews</small>
+            </div>
+          </div>
+          <div class="google-proof-copy">
+            <strong>Trusted in Civil Lines, Prayagraj since 1974</strong>
+            <span>Praised on Google Maps for smooth trip planning, family visa assistance, reasonable charges &amp; cordial staff.</span>
+          </div>
+        </div>
+        <div class="google-proof-actions">
+          <a class="btn btn-brand" href="reviews.html">Read Reviews →</a>
+          <a class="btn btn-outline" href="https://www.google.com/maps/search/?api=1&amp;query=Varuna+Travels+5+Tulsiani+Plaza+Civil+Lines+Prayagraj" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band" id="home-contact">
+    <div class="page-wrap cta-band-inner">
+      <div class="section-label section-label-light reveal-up">06 / PARTNER WITH VARUNA</div>
+      <h2 class="display-heading reveal-up">Strong journeys happen<br /><em>through strong partners.</em></h2>
+      <p class="reveal-up">We welcome conversations with accredited hospitals, hospitality groups, licensed transport operators, and overseas referral agencies interested in building reliable working relationships.</p>
+      <a class="btn btn-gold reveal-up" href="partners.html">
+        Explore partnerships <span class="btn-arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<button class="side-rail-mobile-trigger" type="button" data-side-rail-mobile aria-expanded="false" aria-controls="pageSideRail">
+  ☰ On this page
+</button>
+<aside class="side-rail-nav" id="pageSideRail" data-side-rail aria-label="On this page sections">
+  <div class="side-rail-head">
+    <span class="side-rail-title">On this page</span>
+    <button class="side-rail-toggle" type="button" data-side-rail-toggle aria-pressed="true" aria-label="Switch side menu between Auto and Closed" title="Switch between Auto-open on scroll and Closed">
+      <span data-rail-icon aria-hidden="true">⚡</span><span class="side-rail-toggle-text" data-rail-mode-label>Auto</span>
+    </button>
+  </div>
+  <nav class="side-rail-list">
+    <a class="side-rail-link is-active" href="#home-top" title="Overview"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Overview</span></a>
+    <a class="side-rail-link" href="#quick-start" title="Quick Start"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Quick Start</span></a>
+    <a class="side-rail-link" href="#services-deck" title="Our Services"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Our Services</span></a>
+    <a class="side-rail-link" href="#passport-visa" title="Passport & Visa"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Passport & Visa</span></a>
+    <a class="side-rail-link" href="#our-legacy" title="Since 1974"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Since 1974</span></a>
+    <a class="side-rail-link" href="#google-reviews" title="Reviews (4.7 ★)"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Reviews (4.7 ★)</span></a>
+    <a class="side-rail-link" href="#home-contact" title="Contact Desk"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Contact Desk</span></a>
+  </nav>
+</aside>
+
+<footer class="site-footer">
+  <div class="page-wrap footer-main">
+    <div class="footer-brand-block">
+      <a class="brand" href="index.html" aria-label="Varuna Travels home">
+        <img
+          class="brand-mark brand-mark-footer"
+          src="assets/varuna-logo/varuna-mark-128.webp"
+          alt="Varuna emblem"
+          width="44"
+          height="44"
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="brand-type">VARUNA TRAVELS<span class="brand-dot">.</span><small>EST. 1974 · PRAYAGRAJ</small></span>
+      </a>
+      <p>Trusted travel planning, medical travel coordination (Varuna Health), and sacred temple journeys (Varuna Yatra) — anchored from Civil Lines, Prayagraj since 1974.</p>
+    </div>
+
+    <div class="footer-col">
+      <strong>SERVICES</strong>
+      <a href="varuna-travels.html">Varuna Travels (Flights &amp; Visas)</a>
+      <a href="medical-assist.html">Varuna Health (Hospitals &amp; Doctors)</a>
+      <a href="varuna-yatra.html">Varuna Yatra (Sacred Temples)</a>
+      <a href="varuna-travels.html#passport-visa">Passport &amp; Visa Desk</a>
+    </div>
+
+    <div class="footer-col">
+      <strong>VARUNA HEALTH</strong>
+      <a href="hospitals.html">Find Hospitals</a>
+      <a href="doctors.html">Find Doctors</a>
+      <a href="specialities.html">30+ Specialities</a>
+      <a href="patient-journey.html">Patient Journey</a>
+      <a href="reviews.html">Google Reviews (4.7 ★)</a>
+    </div>
+
+    <div class="footer-col">
+      <strong>PRAYAGRAJ DESK</strong>
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=Varuna+Travels+5+Tulsiani+Plaza+Civil+Lines+Prayagraj" target="_blank" rel="noopener noreferrer">5, Tulsiani Plaza, Civil Lines, Prayagraj ↗</a>
+      <a href="tel:+919335566600">+91 93355 66600 (Mon–Sat, 10 AM–8 PM)</a>
+      <a href="https://wa.me/919335566600?text=Hello%20Varuna%20Travels%2C%20I%20would%20like%20assistance." target="_blank" rel="noopener noreferrer">WhatsApp Desk ↗</a>
+      <a href="about.html">About Us</a>
+      <a href="partners.html">Partners</a>
+      <a href="privacy.html">Privacy Notice</a>
+      <a href="portal/login.html">Staff Desk ↗</a>
+    </div>
+  </div>
+
+  <div class="page-wrap footer-bottom">
+    <span>© <span id="year"></span> VARUNA TRAVELS · VARUNA HEALTH · VARUNA YATRA</span>
+    <span>CIVIL LINES, PRAYAGRAJ · EST. 1974</span>
+    <a href="#top">BACK TO TOP ↑</a>
+  </div>
+
+  <p class="site-disclaimer page-wrap">
+    Varuna Travels (5, Tulsiani Plaza, M.G. Marg, Civil Lines, Prayagraj – 211001, Uttar Pradesh, India). Varuna Health provides strictly non-clinical travel and logistics facilitation; all medical diagnosis, treatment decisions, and clinical care remain exclusively with qualified hospitals and doctors.
+  </p>
+</footer>
+</body>
+</html>

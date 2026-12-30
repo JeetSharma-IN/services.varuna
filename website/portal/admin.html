@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>Varuna Desk | Staff Workspace</title>
+  <link rel="icon" href="../assets/varuna-logo/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/varuna-logo/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="../assets/varuna-logo/favicon-16.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@500;600;700;800&amp;family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css?v=10.4" />
+  <link rel="stylesheet" href="portal.css?v=10.4" />
+  <script src="../assets/js/theme-init.js"></script>
+  <script src="../api-config.js"></script>
+  <script defer src="portal.js?v=10.4"></script>
+</head>
+<body class="portal-body" data-portal="admin">
+  <header class="portal-top">
+    <a class="portal-brand" href="../index.html">
+      <img src="../assets/varuna-logo/varuna-mark-128.webp" alt="Varuna emblem" width="36" height="36" />
+      <span>VARUNA DESK<small>STAFF WORKSPACE</small></span>
+    </a>
+    <div class="portal-links">
+      <a href="../index.html" target="_blank" rel="noopener noreferrer">Open Website ↗</a>
+      <span class="user-chip" id="currentUser">Loading staff account…</span>
+      <button class="portal-theme" data-theme-toggle type="button">☼ / ☾</button>
+      <button class="secondary-btn" id="logoutBtn" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <main class="portal-wrap portal-grid">
+    <aside class="portal-sidebar">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> DAILY DESK</div>
+      <h3>Fast workspace.</h3>
+      <p class="muted">Handle leads, punch orders, and update Varuna Health in seconds.</p>
+      <nav class="portal-menu" aria-label="Staff desk sections">
+        <button class="active" data-admin-view="desk" type="button">Today’s Desk</button>
+        <button data-admin-view="requests" type="button">All Orders &amp; Leads</button>
+        <button data-admin-view="directory" data-min-role="MANAGER" type="button">Hospitals &amp; Doctors</button>
+        <button data-admin-view="settings" data-min-role="MANAGER" type="button">Team &amp; Settings</button>
+      </nav>
+    </aside>
+
+    <div class="portal-main">
+      <section class="portal-heading">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> VARUNA STAFF WORKSPACE</div>
+          <h1 id="adminTitle">Today’s Desk.</h1>
+          <p id="adminIntro">New website enquiries, active orders, and 1-click actions.</p>
+        </div>
+        <div class="inline-actions">
+          <button class="primary-btn" id="quickPunchBtn" type="button">+ Punch New Order</button>
+          <button class="secondary-btn" id="refreshAdmin" type="button">Refresh ↻</button>
+        </div>
+      </section>
+
+      <!-- 1. TODAY'S DESK -->
+      <section id="admin-desk">
+        <div class="portal-kpis portal-kpis-4">
+          <div class="kpi kpi-alert"><span>New leads (needs reply)</span><strong id="kpiNewLeads">—</strong></div>
+          <div class="kpi"><span>Active / in progress</span><strong id="kpiOpen">—</strong></div>
+          <div class="kpi"><span>Completed orders</span><strong id="kpiCompleted">—</strong></div>
+          <div class="kpi"><span>Website visitors (30d)</span><strong id="kpiVisitors">—</strong></div>
+        </div>
+
+        <div class="speed-bar">
+          <button class="secondary-btn" id="shortcutAddHospital" data-min-role="MANAGER" type="button">+ Add Hospital</button>
+          <button class="secondary-btn" id="shortcutAddDoctor" data-min-role="MANAGER" type="button">+ Add Doctor</button>
+          <button class="secondary-btn" id="shortcutAllOrders" type="button">View All Orders →</button>
+          <span class="muted speed-bar-note">Tip: Changing a lead’s status auto-saves immediately.</span>
+        </div>
+
+        <section class="portal-panel">
+          <div class="panel-head-row">
+            <div>
+              <h2>Live Open Leads &amp; Orders</h2>
+              <p class="muted">Click WhatsApp or Call to contact immediately, or change status to auto-save.</p>
+            </div>
+          </div>
+          <div id="deskRequestsList" class="empty-state">Loading live leads…</div>
+        </section>
+
+        <div class="analytics-breakdowns">
+          <section class="portal-panel">
+            <h2>Demand by Service</h2>
+            <div id="overviewServiceBreakdown" class="breakdown-list">Loading statistics…</div>
+          </section>
+          <section class="portal-panel">
+            <h2>Quick Stats Snapshot</h2>
+            <div class="mini-stat-grid">
+              <div class="mini-stat"><span>Total orders all time</span><strong id="kpiRequests">—</strong></div>
+              <div class="mini-stat"><span>Page views (30d)</span><strong id="kpiViews">—</strong></div>
+              <div class="mini-stat"><span>Staff &amp; accounts</span><strong id="kpiUsers">—</strong></div>
+              <div class="mini-stat"><span>Emails sent</span><strong id="kpiEmails">—</strong></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 2. ALL ORDERS & LEADS -->
+      <section id="admin-requests" class="hidden">
+        <section class="portal-panel">
+          <div class="panel-head-row">
+            <div>
+              <h2>All Orders &amp; Enquiries</h2>
+              <p class="muted">Filter by stage, search by name/phone/reference, or punch a walk-in order in one click.</p>
+            </div>
+            <div class="inline-actions">
+              <button class="secondary-btn" id="exportCsvBtn" type="button">Export CSV ↓</button>
+              <button class="primary-btn" id="ordersPunchBtn" type="button">+ Punch New Order</button>
+            </div>
+          </div>
+
+          <div class="status-filter-chips" id="reqStatusChips" role="group" aria-label="Filter orders by status"></div>
+
+          <div class="toolbar">
+            <input id="reqSearchInput" class="toolbar-input" type="search" placeholder="Search ref, customer name, phone, email, or subject…" />
+          </div>
+
+          <div id="adminRequestsList" class="empty-state">Loading orders…</div>
+        </section>
+      </section>
+
+      <!-- 3. HOSPITALS, DOCTORS & SPECIALITIES -->
+      <section id="admin-directory" class="hidden">
+        <section class="portal-panel">
+          <h2>Manage Hospitals, Doctors &amp; Specialities</h2>
+          <p class="muted">Records published here appear live on <strong>Varuna Health</strong> with whole-fit photos, address, and details.</p>
+          <div class="toolbar">
+            <button class="secondary-btn is-active" data-directory-tab="hospitals" type="button">Hospitals</button>
+            <button class="secondary-btn" data-directory-tab="doctors" type="button">Doctors</button>
+            <button class="secondary-btn" data-directory-tab="specialties" type="button">Specialities (30+ &amp; Custom)</button>
+          </div>
+          <div id="directoryList" class="empty-state">Loading directory…</div>
+        </section>
+
+        <section class="portal-panel">
+          <h2 id="dirFormHeading">Add a Hospital</h2>
+          <p class="muted" id="dirFormHint">Fill in essential customer-facing details and upload a JPG/PNG/WebP photo.</p>
+          <form id="directoryForm" class="portal-form">
+            <div class="field">
+              <label for="dirKind">Record type *</label>
+              <select id="dirKind" name="kind">
+                <option value="hospital" selected>Hospital</option>
+                <option value="doctor">Doctor</option>
+                <option value="specialty">Custom Speciality</option>
+              </select>
+            </div>
+            <div class="field"><label for="dirName" id="dirNameLabel">Hospital name *</label><input id="dirName" name="name" required maxlength="180" placeholder="e.g. Jeevan Jyoti Hospital" /></div>
+
+            <!-- HOSPITAL FIELDS -->
+            <div class="field full" data-kind="hospital"><label for="dirAddress">Hospital street address</label><input id="dirAddress" name="address" maxlength="350" placeholder="e.g. 162, Bai Ka Bagh, Lowther Road" /></div>
+            <div class="field" data-kind="hospital"><label for="dirCity">City *</label><input id="dirCity" name="city" maxlength="100" placeholder="e.g. Prayagraj" /></div>
+            <div class="field" data-kind="hospital"><label for="dirState">State</label><input id="dirState" name="state" maxlength="100" placeholder="e.g. Uttar Pradesh" /></div>
+            <div class="field" data-kind="hospital"><label for="dirSince">Since / Established year</label><input id="dirSince" name="establishedYear" type="number" min="1800" max="2030" placeholder="e.g. 1988" /></div>
+            <div class="field" data-kind="hospital"><label for="dirBeds">Bed capacity</label><input id="dirBeds" name="bedCount" type="number" min="1" max="20000" placeholder="e.g. 100" /></div>
+            <div class="field" data-kind="hospital"><label for="dirAccr">Accreditation</label><input id="dirAccr" name="accreditation" maxlength="300" placeholder="e.g. NABH, NABL, JCI" /></div>
+            <div class="field" data-kind="hospital"><label for="dirSpecsSummary">Key specialities (comma-separated)</label><input id="dirSpecsSummary" name="specialitiesSummary" maxlength="500" placeholder="e.g. Cardiology, Orthopaedics, Oncology" /></div>
+            <div class="field" data-kind="hospital"><label for="dirPhone">Public desk phone (optional)</label><input id="dirPhone" name="phone" maxlength="40" placeholder="e.g. +91 ..." /></div>
+            <div class="field" data-kind="hospital"><label for="dirWebUrl">Official website URL (optional, HTTPS)</label><input id="dirWebUrl" name="websiteUrl" type="url" maxlength="500" placeholder="https://..." /></div>
+            <div class="field" data-kind="hospital"><label for="dirPubEmail">Public email (optional)</label><input id="dirPubEmail" name="publicContactEmail" type="email" maxlength="160" /></div>
+            <div class="field" data-kind="hospital"><label><input type="checkbox" name="internationalPatientDesk" checked /> International patient desk available</label></div>
+
+            <!-- DOCTOR FIELDS -->
+            <div class="field hidden" data-kind="doctor">
+              <label for="dirSpecSelect">Speciality *</label>
+              <select id="dirSpecSelect" name="specialtyId"><option value="">— Select speciality —</option></select>
+            </div>
+            <div class="field hidden" data-kind="doctor-custom-spec" id="customSpecWrap">
+              <label for="dirCustomSpec">Custom speciality name *</label>
+              <input id="dirCustomSpec" name="customSpecialtyName" maxlength="120" placeholder="e.g. Robotic Joint Surgery" />
+            </div>
+            <div class="field hidden" data-kind="doctor">
+              <label for="dirHospSelect">Affiliated Hospital</label>
+              <select id="dirHospSelect" name="hospitalId"><option value="">— Select hospital —</option></select>
+            </div>
+            <div class="field hidden" data-kind="doctor"><label for="dirQual">Qualifications</label><input id="dirQual" name="qualifications" maxlength="500" placeholder="e.g. MBBS, MD (Medicine)" /></div>
+            <div class="field hidden" data-kind="doctor"><label for="dirExp">Experience (years)</label><input id="dirExp" name="experienceYears" type="number" min="0" max="70" placeholder="e.g. 12" /></div>
+            <div class="field hidden" data-kind="doctor"><label for="dirLang">Languages spoken</label><input id="dirLang" name="languages" maxlength="300" placeholder="e.g. English, Hindi" /></div>
+            <div class="field hidden" data-kind="doctor"><label for="dirReg">Medical registration no. (optional)</label><input id="dirReg" name="registrationNumber" maxlength="120" /></div>
+            <div class="field hidden" data-kind="doctor"><label for="dirProfUrl">Official hospital profile URL (optional)</label><input id="dirProfUrl" name="officialProfileUrl" type="url" maxlength="500" placeholder="https://..." /></div>
+            <div class="field hidden" data-kind="doctor">
+              <label for="dirVerify">Verification status</label>
+              <select id="dirVerify" name="verificationStatus">
+                <option value="VERIFIED" selected>Verified</option>
+                <option value="PENDING">Pending</option>
+                <option value="UNVERIFIED">Unverified</option>
+              </select>
+            </div>
+
+            <!-- PHOTO UPLOAD -->
+            <div class="field full" data-kind="media">
+              <label for="dirPhotoFile" id="dirPhotoLabel">Hospital photo (JPG / PNG / WebP — max 5 MB)</label>
+              <div class="dir-upload-box">
+                <img id="dirPhotoPreview" class="dir-upload-preview" alt="Uploaded photo preview" hidden />
+                <input id="dirPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" />
+                <span class="muted" id="dirPhotoStatus">Upload from computer or paste an HTTPS image link below.</span>
+              </div>
+            </div>
+            <div class="field full" data-kind="media">
+              <label for="dirImgUrl">Photo URL (auto-filled after upload, or paste https://…)</label>
+              <input id="dirImgUrl" name="imageUrl" maxlength="500" placeholder="/api/v1/public/media/... or https://..." />
+            </div>
+
+            <div class="field full"><label for="dirDesc" id="dirDescLabel">Short hospital overview</label><textarea id="dirDesc" name="description" maxlength="5000" placeholder="Key strengths, facilities, and details patients care about…"></textarea></div>
+            <div class="field" data-kind="media"><label><input name="permissionToPublish" type="checkbox" checked /> Written permission to publish recorded</label></div>
+            <div class="field" data-kind="media"><label><input name="published" type="checkbox" checked /> Publish live on website</label></div>
+            <button class="primary-btn" type="submit">Save &amp; Publish ↗</button>
+          </form>
+          <div id="directoryStatus" class="status-msg" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <!-- 4. TEAM & SETTINGS -->
+      <section id="admin-settings" class="hidden">
+        <div class="settings-subtabs" role="tablist" aria-label="Settings sections">
+          <button class="secondary-btn is-active" data-settings-tab="users" data-min-role="ADMIN" type="button">Team &amp; Accounts</button>
+          <button class="secondary-btn" data-settings-tab="pages" data-min-role="MANAGER" type="button">CMS Guides</button>
+          <button class="secondary-btn" data-settings-tab="emails" type="button">Email Log</button>
+          <button class="secondary-btn" data-settings-tab="audit" data-min-role="MANAGER" type="button">Audit History</button>
+        </div>
+
+        <!-- SUB-TAB: USERS -->
+        <div id="settings-users" data-settings-panel="users">
+          <section class="portal-panel">
+            <h2>Team &amp; accounts</h2>
+            <p class="muted">Create staff accounts, edit contact/DOB details, or update permissions.</p>
+            <div class="toolbar">
+              <input id="userSearchInput" class="toolbar-input" type="search" placeholder="Search by name or email…" />
+              <button class="secondary-btn" id="userSearchBtn" type="button">Search</button>
+            </div>
+            <div id="usersList" class="empty-state">Loading accounts…</div>
+          </section>
+
+          <section class="portal-panel">
+            <h2>Add a staff account</h2>
+            <form id="adminCreateUserForm" class="portal-form">
+              <div class="field"><label for="nuName">Full name *</label><input id="nuName" name="fullName" required maxlength="120" /></div>
+              <div class="field"><label for="nuEmail">Email address *</label><input id="nuEmail" name="email" type="email" required maxlength="160" /></div>
+              <div class="field"><label for="nuPass">Password (min 10 chars) *</label><input id="nuPass" name="password" type="password" required minlength="10" maxlength="72" /></div>
+              <div class="field">
+                <label for="nuRole">Account role *</label>
+                <select id="nuRole" name="role">
+                  <option value="STAFF" selected>Staff</option>
+                  <option value="MANAGER">Manager</option>
+                  <option value="MEDICAL_COORDINATOR">Medical Coordinator</option>
+                  <option value="ADMIN">Administrator</option>
+                </select>
+              </div>
+              <div class="field"><label for="nuPhone">Phone / WhatsApp</label><input id="nuPhone" name="phone" maxlength="32" /></div>
+              <div class="field"><label for="nuDob">Date of birth</label><input id="nuDob" name="dateOfBirth" type="date" /></div>
+              <div class="field"><label for="nuCity">City</label><input id="nuCity" name="city" maxlength="100" /></div>
+              <div class="field"><label for="nuCountry">Country</label><input id="nuCountry" name="country" maxlength="100" /></div>
+              <button class="primary-btn" type="submit">Create account ↗</button>
+            </form>
+            <div id="adminCreateUserStatus" class="status-msg" aria-live="polite"></div>
+          </section>
+        </div>
+
+        <!-- SUB-TAB: CMS PAGES -->
+        <div id="settings-pages" data-settings-panel="pages" class="hidden">
+          <section class="portal-panel">
+            <h2>CMS Guide Pages</h2>
+            <p class="muted">Publish informational guides served at <code>cms-page.html?slug=&lt;slug&gt;</code>.</p>
+            <div id="pagesList" class="empty-state">Loading pages…</div>
+          </section>
+          <section class="portal-panel">
+            <h2>Create or edit a CMS guide</h2>
+            <form id="pageForm" class="portal-form">
+              <input type="hidden" name="id" />
+              <div class="field"><label for="pgSlug">Slug *</label><input id="pgSlug" name="slug" required pattern="[a-z0-9-]{2,120}" placeholder="e.g. ayodhya-kashi-guide" /></div>
+              <div class="field"><label for="pgTitle">Page title *</label><input id="pgTitle" name="title" required maxlength="180" /></div>
+              <div class="field full"><label for="pgExcerpt">Short summary</label><input id="pgExcerpt" name="excerpt" maxlength="500" /></div>
+              <div class="field full"><label for="pgMd">Content (Markdown)</label><textarea id="pgMd" name="contentMarkdown" maxlength="50000"></textarea></div>
+              <div class="field"><label for="pgSeoT">SEO title</label><input id="pgSeoT" name="seoTitle" maxlength="180" /></div>
+              <div class="field"><label for="pgSeoD">SEO description</label><input id="pgSeoD" name="seoDescription" maxlength="320" /></div>
+              <div class="field full"><label><input type="checkbox" name="published" /> Publish publicly</label></div>
+              <div class="inline-actions">
+                <button class="primary-btn" type="submit">Save guide</button>
+                <button class="secondary-btn" type="reset">Clear form</button>
+              </div>
+            </form>
+            <div id="pageStatus" class="status-msg" aria-live="polite"></div>
+          </section>
+        </div>
+
+        <!-- SUB-TAB: EMAIL LOG -->
+        <div id="settings-emails" data-settings-panel="emails" class="hidden">
+          <section class="portal-panel">
+            <h2>Outgoing email history</h2>
+            <div id="emailsList" class="empty-state">Loading sent mail…</div>
+          </section>
+        </div>
+
+        <!-- SUB-TAB: AUDIT LOG -->
+        <div id="settings-audit" data-settings-panel="audit" class="hidden">
+          <section class="portal-panel">
+            <h2>Audit history</h2>
+            <div id="auditList" class="empty-state">Loading audit history…</div>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- REUSABLE MODAL HOST -->
+  <div id="portalModalBackdrop" class="portal-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="portalModalTitle">
+    <div class="portal-modal">
+      <div class="portal-modal-head">
+        <div>
+          <div class="eyebrow" id="portalModalEyebrow">ACTION</div>
+          <h3 id="portalModalTitle">Manage record</h3>
+        </div>
+        <button class="portal-modal-close" id="portalModalClose" type="button" aria-label="Close modal">×</button>
+      </div>
+      <div id="portalModalBody"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION HOST -->
+  <div id="portalToast" class="portal-toast hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>Varuna Yatra | Sacred Temples, Pilgrimage &amp; Peaceful Journeys Across India</title>
+  <meta name="description" content="Comfortable, well-paced temple and pilgrimage journeys from Prayagraj — Kashi Vishwanath, Ayodhya Ram Mandir, Triveni Sangam, Char Dham, Jyotirlingas, Mathura-Vrindavan, and Tirupati." />
+  <link rel="icon" href="assets/varuna-logo/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/varuna-logo/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/varuna-logo/favicon-16.png" />
+  <link rel="manifest" href="site.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&amp;family=Manrope:wght@500;600;700;800&amp;family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=10.4" />
+  <script src="assets/js/theme-init.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" crossorigin="anonymous"></script>
+  <script src="api-config.js"></script>
+  <script defer src="script.js?v=10.4"></script>
+</head>
+<body>
+
+<header class="site-header" id="top">
+  <div class="nav-shell">
+    <a class="brand" href="varuna-yatra.html" aria-label="VARUNA YATRA home">
+      <img
+        class="brand-mark"
+        src="assets/varuna-logo/varuna-mark-128.webp"
+        alt="Varuna emblem"
+        width="38"
+        height="38"
+        decoding="async"
+      />
+      <span class="brand-type">VARUNA YATRA<span class="brand-dot">.</span><small>TEMPLES · PILGRIMAGE · PEACE</small></span>
+    </a>
+
+    <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+      <a class="nav-link" href="varuna-travels.html">Travels</a>
+
+      <div class="nav-dropdown" id="servicesDropdown">
+        <button class="nav-dropdown-trigger" id="servicesDropdownBtn" type="button" aria-expanded="false" aria-controls="servicesMenu">
+          Varuna Health <span class="nav-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="nav-dropdown-menu" id="servicesMenu" role="region" aria-label="Varuna Health hospitals, doctors and specialities">
+          <a class="nav-dropdown-item" href="medical-assist.html">
+            <span class="nav-item-badge" aria-hidden="true">01</span>
+            <div>
+              <strong>Varuna Health Overview</strong>
+              <span>Hospitals, doctors, costs &amp; patient coordination</span>
+            </div>
+          </a>
+          <a class="nav-dropdown-item" href="hospitals.html">
+            <span class="nav-item-badge" aria-hidden="true">02</span>
+            <div>
+              <strong>Find Hospitals</strong>
+              <span>Verified Indian hospitals with photos &amp; addresses</span>
+            </div>
+          </a>
+          <a class="nav-dropdown-item" href="doctors.html">
+            <span class="nav-item-badge" aria-hidden="true">03</span>
+            <div>
+              <strong>Find Doctors</strong>
+              <span>Specialists, qualifications &amp; consultation help</span>
+            </div>
+          </a>
+          <a class="nav-dropdown-item" href="specialities.html">
+            <span class="nav-item-badge" aria-hidden="true">04</span>
+            <div>
+              <strong>30+ Specialities</strong>
+              <span>Cardiology, Oncology, Ortho, Eye, IVF &amp; more</span>
+            </div>
+          </a>
+          <a class="nav-dropdown-item" href="patient-journey.html">
+            <span class="nav-item-badge" aria-hidden="true">05</span>
+            <div>
+              <strong>Patient Journey</strong>
+              <span>Step-by-step travel, visa &amp; recovery support</span>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <a class="nav-link" href="varuna-yatra.html" aria-current="page">Varuna Yatra</a>
+      <a class="nav-link" href="reviews.html">Reviews</a>
+      <a class="nav-link" href="about.html">About</a>
+      <a class="nav-cta" href="contact.html">Free Quote <span aria-hidden="true">↗</span></a>
+    </nav>
+
+    <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme">
+      <span class="theme-toggle-track" aria-hidden="true">
+        <span class="theme-toggle-thumb">
+          <span class="theme-sun">☀</span>
+          <span class="theme-moon">☾</span>
+        </span>
+      </span>
+      <span class="theme-toggle-label" id="themeLabel">LIGHT</span>
+    </button>
+
+    <button class="menu-toggle" id="menuToggle" type="button" aria-controls="mainNav" aria-expanded="false" aria-label="Open navigation">
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="inner-hero" id="yatra-overview">
+    <div class="inner-hero-media">
+      <img
+        src="https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&amp;fit=crop&amp;w=1800&amp;q=80"
+        alt="Sacred riverfront ghats and temple lamps at sunrise in India"
+        width="1800"
+        height="1100"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </div>
+    <div class="page-wrap inner-hero-content">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> VARUNA YATRA · SACRED &amp; SPIRITUAL TRAVEL</div>
+      <h1 class="inner-title">Peaceful journeys to<br /><em>sacred temples &amp; holy rivers.</em></h1>
+      <p class="inner-lead">
+        From Triveni Sangam in Prayagraj to Shri Ram Janmabhoomi in Ayodhya, Kashi Vishwanath, Char Dham, and India’s timeless Jyotirlingas — planned with clean stays, dependable AC vehicles, and genuine care for elders and families.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-gold" href="#sacred-circuits">Explore Sacred Circuits <span class="btn-arrow" aria-hidden="true">↓</span></a>
+        <a class="btn btn-ghost" href="#yatra-enquiry">Plan My Family Yatra <span class="btn-arrow" aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad surface-base" id="sacred-circuits" aria-labelledby="yatra-circuits-title">
+    <div class="page-wrap">
+      <div class="section-header-row">
+        <div>
+          <div class="section-label reveal-up">POPULAR PILGRIMAGE ROUTES</div>
+          <h2 class="display-heading reveal-up" id="yatra-circuits-title">Sacred circuits planned<br /><em>at your family’s pace.</em></h2>
+        </div>
+        <p class="section-intro reveal-up">
+          Every yatra is customised around your dates, group size, and elder comfort — no rushed group buses unless you want one. Tap any circuit to request a clean estimate.
+        </p>
+      </div>
+
+      <div class="yatra-grid">
+        <article class="yatra-card">
+          <span class="yatra-kicker">01 · OUR HOME CIRCUIT</span>
+          <h3>Prayagraj, Ayodhya &amp; Kashi</h3>
+          <p>The sacred UP spiritual triangle — Triveni Sangam Snan &amp; Bade Hanuman Ji, Shri Ram Janmabhoomi Darshan in Ayodhya, and Kashi Vishwanath Corridor with evening Ganga Aarti.</p>
+          <div class="yatra-places">
+            <span class="yatra-place-tag">Triveni Sangam</span>
+            <span class="yatra-place-tag">Ayodhya Ram Mandir</span>
+            <span class="yatra-place-tag">Kashi Vishwanath</span>
+            <span class="yatra-place-tag">Vindhyachal</span>
+            <span class="yatra-place-tag">Chitrakoot</span>
+          </div>
+          <button class="yatra-card-cta" type="button" data-yatra-select="Prayagraj Sangam, Ayodhya Ram Mandir &amp; Kashi Vishwanath Circuit">Plan This Yatra ↓</button>
+        </article>
+
+        <article class="yatra-card">
+          <span class="yatra-kicker">02 · HIMALAYAN DHAMS</span>
+          <h3>Char Dham, Haridwar &amp; Rishikesh</h3>
+          <p>Well-paced Himalayan pilgrimage covering Yamunotri, Gangotri, Kedarnath, and Badrinath — with acclimatisation days, trusted mountain drivers, and clean hotel stays.</p>
+          <div class="yatra-places">
+            <span class="yatra-place-tag">Haridwar &amp; Rishikesh</span>
+            <span class="yatra-place-tag">Kedarnath</span>
+            <span class="yatra-place-tag">Badrinath</span>
+            <span class="yatra-place-tag">Gangotri &amp; Yamunotri</span>
+          </div>
+          <button class="yatra-card-cta" type="button" data-yatra-select="Char Dham / Haridwar &amp; Rishikesh Yatra">Plan This Yatra ↓</button>
+        </article>
+
+        <article class="yatra-card">
+          <span class="yatra-kicker">03 · SHIVA &amp; SHAKTI</span>
+          <h3>Jyotirlingas &amp; Shakti Peeths</h3>
+          <p>Custom itineraries for Mahakaleshwar (Ujjain), Omkareshwar, Somnath, Dwarka, Vaishno Devi, Kamakhya, and Maihar Devi with flights, trains, and private cabs coordinated end to end.</p>
+          <div class="yatra-places">
+            <span class="yatra-place-tag">Ujjain Mahakal</span>
+            <span class="yatra-place-tag">Somnath &amp; Dwarka</span>
+            <span class="yatra-place-tag">Vaishno Devi</span>
+            <span class="yatra-place-tag">Kamakhya Devi</span>
+          </div>
+          <button class="yatra-card-cta" type="button" data-yatra-select="Jyotirlinga / Shakti Peeth Darshan Circuit">Plan This Yatra ↓</button>
+        </article>
+
+        <article class="yatra-card">
+          <span class="yatra-kicker">04 · BRAJ BHOOMI</span>
+          <h3>Mathura, Vrindavan &amp; Barsana</h3>
+          <p>Serene family visits to Shri Krishna Janmabhoomi, Banke Bihari Ji, Prem Mandir, ISKCON Vrindavan, and Govardhan with clean vegetarian dining and calm hotel stays.</p>
+          <div class="yatra-places">
+            <span class="yatra-place-tag">Mathura</span>
+            <span class="yatra-place-tag">Vrindavan</span>
+            <span class="yatra-place-tag">Govardhan</span>
+            <span class="yatra-place-tag">Barsana</span>
+          </div>
+          <button class="yatra-card-cta" type="button" data-yatra-select="Mathura, Vrindavan &amp; Govardhan Yatra">Plan This Yatra ↓</button>
+        </article>
+
+        <article class="yatra-card">
+          <span class="yatra-kicker">05 · SOUTH INDIA TEMPLES</span>
+          <h3>Tirupati, Rameshwaram &amp; Madurai</h3>
+          <p>Seamless flight, train, and hotel coordination across Tirupati Balaji, Madurai Meenakshi Amman, Rameshwaram Jyotirlinga, and Kanyakumari sunrise visits.</p>
+          <div class="yatra-places">
+            <span class="yatra-place-tag">Tirupati Balaji</span>
+            <span class="yatra-place-tag">Rameshwaram</span>
+            <span class="yatra-place-tag">Madurai</span>
+            <span class="yatra-place-tag">Kanyakumari</span>
+          </div>
+          <button class="yatra-card-cta" type="button" data-yatra-select="South India Temple Circuit (Tirupati / Rameshwaram / Madurai)">Plan This Yatra ↓</button>
+        </article>
+
+        <article class="yatra-card">
+          <span class="yatra-kicker">06 · PEACE &amp; MEDITATION</span>
+          <h3>Buddhist, Jain &amp; Peaceful Retreats</h3>
+          <p>Quiet, restorative journeys to Bodh Gaya, Sarnath, Kushinagar, Vaishali, Shikharji, and serene riverside yoga or meditation retreats in Rishikesh and the Himalayas.</p>
+          <div class="yatra-places">
+            <span class="yatra-place-tag">Bodh Gaya</span>
+            <span class="yatra-place-tag">Sarnath</span>
+            <span class="yatra-place-tag">Kushinagar</span>
+            <span class="yatra-place-tag">Peaceful Retreats</span>
+          </div>
+          <button class="yatra-card-cta" type="button" data-yatra-select="Buddhist / Jain Circuit or Peaceful Spiritual Retreat">Plan This Yatra ↓</button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad surface-alt" id="senior-care">
+    <div class="page-wrap">
+      <div class="section-label reveal-up">BUILT FOR ELDERS &amp; FAMILIES</div>
+      <h2 class="display-heading reveal-up">Devotion without<br /><em>travel stress.</em></h2>
+
+      <div class="cards-grid">
+        <article class="feature-card reveal-up">
+          <span class="card-num">01</span>
+          <h3>Senior-friendly pacing</h3>
+          <p>We never pack six temples into one exhausting day. Schedules leave breathing room for rest, early morning darshan windows, and comfortable travel breaks.</p>
+        </article>
+        <article class="feature-card reveal-up">
+          <span class="card-num">02</span>
+          <h3>Clean stays &amp; pure-veg options</h3>
+          <p>Hygienic, family-appropriate hotels with lift access and proximity to temple zones, plus guidance for sattvic or pure vegetarian meals along the route.</p>
+        </article>
+        <article class="feature-card reveal-up">
+          <span class="card-num">03</span>
+          <h3>Verified AC vehicles &amp; tickets</h3>
+          <p>Polite, route-experienced drivers for sedans, Innova Crystas, or Tempo Travellers — plus flight and railway ticket planning from your home city.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad surface-base" id="yatra-steps">
+    <div class="page-wrap">
+      <div class="section-label reveal-up">SIMPLE 3-STEP PLANNING</div>
+      <h2 class="display-heading reveal-up">How your yatra<br /><em>comes together.</em></h2>
+      <div class="steps-grid">
+        <article class="step-card reveal-up">
+          <div class="step-num">01</div>
+          <h3>Share places &amp; dates</h3>
+          <p>Tell us which temples or peaceful places you want to visit, how many family members are travelling, and whether elders are joining.</p>
+        </article>
+        <article class="step-card reveal-up">
+          <div class="step-num">02</div>
+          <h3>Review a calm, clear plan</h3>
+          <p>Our Prayagraj desk prepares a straightforward day-by-day route with hotel choices, vehicle type, and transparent total pricing.</p>
+        </article>
+        <article class="step-card reveal-up">
+          <div class="step-num">03</div>
+          <h3>Travel with live desk support</h3>
+          <p>Tickets, stays, and pickup details are confirmed ahead of time — with one real phone number (+91 93355 66600) available throughout your yatra.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad surface-alt" id="yatra-enquiry">
+    <div class="page-wrap contact-grid">
+      <div class="contact-card reveal-up">
+        <div class="section-label">VARUNA YATRA DESK</div>
+        <h2 class="display-heading">Plan your next<br /><em>peaceful yatra.</em></h2>
+        <p class="section-intro">
+          No login or account needed. Share your preferred shrines, tentative month, and group size — our Prayagraj desk will reply on phone or WhatsApp.
+        </p>
+
+        <div class="contact-info-list">
+          <div class="contact-info-item">
+            <small>DIRECT PHONE &amp; WHATSAPP</small>
+            <a href="tel:+919335566600">+91 93355 66600</a>
+          </div>
+          <div class="contact-info-item">
+            <small>OFFICE LOCATION</small>
+            <span>5, Tulsiani Plaza, M.G. Marg, Civil Lines, Prayagraj – 211001, UP</span>
+          </div>
+        </div>
+      </div>
+
+      <form class="enquiry-form reveal-up" id="yatraEnquiryForm" data-enquiry-form data-default-service="Varuna Yatra" novalidate>
+  <div class="form-heading">
+    <div class="section-label section-label-light">FAST FREE DESK · NO LOGIN</div>
+    <h3>Request a calm family yatra plan</h3>
+    <p>Tell us which shrines you want to visit — we plan senior-friendly stays and AC travel.</p>
+  </div>
+
+  <div class="hp-field" aria-hidden="true">
+    <label>Leave this field blank<input type="text" name="company_website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  <div class="form-row">
+    <label class="form-field">
+      <span class="form-field-label">Your name *</span>
+      <input type="text" name="name" autocomplete="name" minlength="2" maxlength="120" placeholder="Full name" required />
+    </label>
+    <label class="form-field">
+      <span class="form-field-label">Phone / WhatsApp *</span>
+      <input type="tel" name="phone" autocomplete="tel" minlength="6" maxlength="32" placeholder="+91 / +44 / +1 ..." required />
+    </label>
+  </div>
+
+  <div class="form-row">
+    <label class="form-field">
+      <span class="form-field-label">Service / Treatment *</span>
+      <select name="service" required>
+        <option value="Spiritual Yatra — Prayagraj / Ayodhya / Kashi" selected>Prayagraj · Ayodhya · Kashi</option>
+        <option value="Spiritual Yatra — Char Dham / Haridwar / Rishikesh">Char Dham · Haridwar · Rishikesh</option>
+        <option value="Spiritual Yatra — Jyotirlinga / Shakti Peeth">Jyotirlingas &amp; Shakti Peeths</option>
+        <option value="Spiritual Yatra — Mathura / Vrindavan">Mathura &amp; Vrindavan</option>
+        <option value="Spiritual Yatra — South India Temples">Tirupati &amp; South India Temples</option>
+        <option value="Spiritual Yatra — Buddhist / Jain / Retreat">Buddhist, Jain &amp; Peaceful Retreats</option>
+      </select>
+    </label>
+    <label class="form-field">
+      <span class="form-field-label">Email (optional)</span>
+      <input type="email" name="email" autocomplete="email" maxlength="160" placeholder="Optional — for written quote" />
+    </label>
+  </div>
+
+  <label class="form-field">
+    <span class="form-field-label">How can we help? *</span>
+    <textarea name="message" rows="3" minlength="6" maxlength="2000" placeholder="Share your home city, preferred temples, adults/senior citizens count, and tentative month..." required></textarea>
+  </label>
+
+  <label class="consent-check">
+    <input type="checkbox" name="consent" required />
+    <span>I allow Varuna Travels to contact me on WhatsApp, phone, or email regarding this yatra enquiry.</span>
+  </label>
+
+  <button class="btn btn-gold form-submit" type="submit">
+    Request Free Yatra Plan <span class="btn-arrow" aria-hidden="true">↗</span>
+  </button>
+
+  <p class="form-status" role="status" aria-live="polite">
+    100% free coordination · Official reply on WhatsApp or phone within 24 hours.
+  </p>
+</form>
+    </div>
+  </section>
+</main>
+
+<button class="side-rail-mobile-trigger" type="button" data-side-rail-mobile aria-expanded="false" aria-controls="pageSideRail">
+  ☰ On this page
+</button>
+<aside class="side-rail-nav" id="pageSideRail" data-side-rail aria-label="On this page sections">
+  <div class="side-rail-head">
+    <span class="side-rail-title">On this page</span>
+    <button class="side-rail-toggle" type="button" data-side-rail-toggle aria-pressed="true" aria-label="Switch side menu between Auto and Closed" title="Switch between Auto-open on scroll and Closed">
+      <span data-rail-icon aria-hidden="true">⚡</span><span class="side-rail-toggle-text" data-rail-mode-label>Auto</span>
+    </button>
+  </div>
+  <nav class="side-rail-list">
+    <a class="side-rail-link is-active" href="#yatra-overview" title="Overview"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Overview</span></a>
+    <a class="side-rail-link" href="#sacred-circuits" title="Sacred Circuits"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Sacred Circuits</span></a>
+    <a class="side-rail-link" href="#senior-care" title="Elder Care"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Elder Care</span></a>
+    <a class="side-rail-link" href="#yatra-steps" title="How We Plan"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">How We Plan</span></a>
+    <a class="side-rail-link" href="#yatra-enquiry" title="Plan Your Yatra"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Plan Your Yatra</span></a>
+  </nav>
+</aside>
+
+<footer class="site-footer">
+  <div class="page-wrap footer-main">
+    <div class="footer-brand-block">
+      <a class="brand" href="index.html" aria-label="Varuna Travels home">
+        <img
+          class="brand-mark brand-mark-footer"
+          src="assets/varuna-logo/varuna-mark-128.webp"
+          alt="Varuna emblem"
+          width="44"
+          height="44"
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="brand-type">VARUNA TRAVELS<span class="brand-dot">.</span><small>EST. 1974 · PRAYAGRAJ</small></span>
+      </a>
+      <p>Trusted travel planning, medical travel coordination (Varuna Health), and sacred temple journeys (Varuna Yatra) — anchored from Civil Lines, Prayagraj since 1974.</p>
+    </div>
+
+    <div class="footer-col">
+      <strong>SERVICES</strong>
+      <a href="varuna-travels.html">Varuna Travels (Flights &amp; Visas)</a>
+      <a href="medical-assist.html">Varuna Health (Hospitals &amp; Doctors)</a>
+      <a href="varuna-yatra.html">Varuna Yatra (Sacred Temples)</a>
+      <a href="varuna-travels.html#passport-visa">Passport &amp; Visa Desk</a>
+    </div>
+
+    <div class="footer-col">
+      <strong>VARUNA HEALTH</strong>
+      <a href="hospitals.html">Find Hospitals</a>
+      <a href="doctors.html">Find Doctors</a>
+      <a href="specialities.html">30+ Specialities</a>
+      <a href="patient-journey.html">Patient Journey</a>
+      <a href="reviews.html">Google Reviews (4.7 ★)</a>
+    </div>
+
+    <div class="footer-col">
+      <strong>PRAYAGRAJ DESK</strong>
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=Varuna+Travels+5+Tulsiani+Plaza+Civil+Lines+Prayagraj" target="_blank" rel="noopener noreferrer">5, Tulsiani Plaza, Civil Lines, Prayagraj ↗</a>
+      <a href="tel:+919335566600">+91 93355 66600 (Mon–Sat, 10 AM–8 PM)</a>
+      <a href="https://wa.me/919335566600?text=Hello%20Varuna%20Travels%2C%20I%20would%20like%20assistance." target="_blank" rel="noopener noreferrer">WhatsApp Desk ↗</a>
+      <a href="about.html">About Us</a>
+      <a href="partners.html">Partners</a>
+      <a href="privacy.html">Privacy Notice</a>
+      <a href="portal/login.html">Staff Desk ↗</a>
+    </div>
+  </div>
+
+  <div class="page-wrap footer-bottom">
+    <span>© <span id="year"></span> VARUNA TRAVELS · VARUNA HEALTH · VARUNA YATRA</span>
+    <span>CIVIL LINES, PRAYAGRAJ · EST. 1974</span>
+    <a href="#top">BACK TO TOP ↑</a>
+  </div>
+
+  <p class="site-disclaimer page-wrap">
+    Varuna Travels (5, Tulsiani Plaza, M.G. Marg, Civil Lines, Prayagraj – 211001, Uttar Pradesh, India). Varuna Health provides strictly non-clinical travel and logistics facilitation; all medical diagnosis, treatment decisions, and clinical care remain exclusively with qualified hospitals and doctors.
+  </p>
+</footer>
+
+</body>
+</html>

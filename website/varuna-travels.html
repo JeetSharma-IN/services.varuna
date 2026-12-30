@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="description" content="Domestic and international travel planning, flights, hotels, curated holidays, visa assistance, and corporate travel coordinated from Prayagraj, India." />
+  <meta property="og:title" content="Varuna Travels | Varuna Travels" />
+  <meta property="og:description" content="Domestic and international travel planning, flights, hotels, curated holidays, visa assistance, and corporate travel coordinated from Prayagraj, India." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/varuna-logo/varuna-mark-512.png" />
+  <title>Varuna Travels | Varuna Travels</title>
+  <link rel="icon" href="assets/varuna-logo/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/varuna-logo/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/varuna-logo/favicon-16.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="assets/varuna-logo/varuna-mark-512.png" />
+  <link rel="manifest" href="site.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <script src="assets/js/theme-init.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@500;600;700;800&amp;family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=10.4" />
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/ScrollTrigger.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/ScrollToPlugin.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="api-config.js"></script>
+  <script defer src="script.js?v=10.4"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
+
+<header class="site-header" id="top">
+  <div class="nav-shell">
+    <a class="brand" href="index.html" aria-label="VARUNA TRAVELS home">
+      <img
+        class="brand-mark"
+        src="assets/varuna-logo/varuna-mark-128.webp"
+        alt="Varuna emblem"
+        width="38"
+        height="38"
+        decoding="async"
+      />
+      <span class="brand-type">VARUNA TRAVELS<span class="brand-dot">.</span><small>EST. 1974 · PRAYAGRAJ</small></span>
+    </a>
+
+    <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+      <a class="nav-link" href="varuna-travels.html" aria-current="page">Travels</a>
+
+      <div class="nav-dropdown" id="servicesDropdown">
+        <button class="nav-dropdown-trigger" id="servicesDropdownBtn" type="button" aria-expanded="false" aria-controls="servicesMenu">
+          Varuna Health <span class="nav-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="nav-dropdown-menu" id="servicesMenu" role="region" aria-label="Varuna Health hospitals, doctors and specialities">
+          <a class="nav-dropdown-item" href="medical-assist.html">
+            <span class="nav-item-badge" aria-hidden="true">01</span>
+            <div>
+              <strong>Varuna Health Overview</strong>
+              <span>Hospitals, doctors, costs &amp; patient coordination</span>
+            </div>
+          </a>
+          <a class="nav-dropdown-item" href="hospitals.html">
+            <span class="nav-item-badge" aria-hidden="true">02</span>
+            <div>
+              <strong>Find Hospitals</strong>
+              <span>Verified Indian hospitals with photos &amp; addresses</span>
+            </div>
+          </a>
+          <a class="nav-dropdown-item" href="doctors.html">
+            <span class="nav-item-badge" aria-hidden="true">03</span>
+            <div>
+              <strong>Find Doctors</strong>
+              <span>Specialists, qualifications &amp; consultation help</span>
+            </div>
+          </a>
+          <a class="nav-dropdown-item" href="specialities.html">
+            <span class="nav-item-badge" aria-hidden="true">04</span>
+            <div>
+              <strong>30+ Specialities</strong>
+              <span>Cardiology, Oncology, Ortho, Eye, IVF &amp; more</span>
+            </div>
+          </a>
+          <a class="nav-dropdown-item" href="patient-journey.html">
+            <span class="nav-item-badge" aria-hidden="true">05</span>
+            <div>
+              <strong>Patient Journey</strong>
+              <span>Step-by-step travel, visa &amp; recovery support</span>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <a class="nav-link" href="varuna-yatra.html">Varuna Yatra</a>
+      <a class="nav-link" href="reviews.html">Reviews</a>
+      <a class="nav-link" href="about.html">About</a>
+      <a class="nav-cta" href="contact.html">Free Quote <span aria-hidden="true">↗</span></a>
+    </nav>
+
+    <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme">
+      <span class="theme-toggle-track" aria-hidden="true">
+        <span class="theme-toggle-thumb">
+          <span class="theme-sun">☀</span>
+          <span class="theme-moon">☾</span>
+        </span>
+      </span>
+      <span class="theme-toggle-label" id="themeLabel">LIGHT</span>
+    </button>
+
+    <button class="menu-toggle" id="menuToggle" type="button" aria-controls="mainNav" aria-expanded="false" aria-label="Open navigation">
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="inner-hero" id="travels-overview">
+    <div class="inner-hero-media" aria-hidden="true">
+      <img
+        src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&amp;fit=crop&amp;w=1800&amp;q=84"
+        alt=""
+        fetchpriority="high"
+      />
+    </div>
+    <div class="page-wrap inner-hero-content">
+      <div class="eyebrow eyebrow-light" data-hero-animate><span class="eyebrow-dot"></span> 01 / VARUNA TRAVELS</div>
+      <h1 data-hero-animate>Go places.<br /><em>Feel looked after.</em></h1>
+      <p data-hero-animate>Practical, personal travel planning for flights, hotels, holidays, Indian passport &amp; international visa assistance, ground transport, and corporate travel.</p>
+      <div class="hero-actions" data-hero-animate>
+        <a class="btn btn-gold" href="#travels-enquiry">Plan a journey <span class="btn-arrow" aria-hidden="true">↓</span></a>
+        <a class="text-link text-link-light" href="#travels-faq">Common questions <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad surface-base">
+    <div class="page-wrap content-split">
+      <div>
+        <div class="section-label reveal-up">TRAVEL, MADE MORE CONSIDERED</div>
+        <h2 class="display-heading reveal-up">The details matter<br /><em>as much as the destination.</em></h2>
+      </div>
+      <div class="content-copy reveal-up">
+        <p>Varuna Travels pairs practical ticketing and destination expertise with a single responsive point of contact. Whether you are planning a family holiday, an international business trip, or multi-city flights, we handle the moving parts cleanly.</p>
+        <p>We outline realistic route options, compare fares and cancellation rules, coordinate hotels and airport transfers, and assist with visa documentation checklists so you travel without last-minute surprises.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad surface-alt" id="travels-services" aria-labelledby="travels-deck-title">
+    <div class="page-wrap showcase-heading">
+      <div>
+        <div class="section-label reveal-up">WHAT WE COORDINATE</div>
+        <h2 class="display-heading reveal-up" id="travels-deck-title">The essentials,<br /><em>handled with care.</em></h2>
+      </div>
+      <p class="section-intro reveal-up">Explore each core service pillar below or jump straight to the travel enquiry desk.</p>
+    </div>
+
+    <div class="page-wrap showcase-deck" data-scroll-deck aria-label="Varuna Travels services">
+      <article class="showcase-card" data-deck-card role="group" aria-roledescription="slide" aria-label="Flights and itineraries">
+        <div class="showcase-visual media-frame">
+          <img
+            src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&amp;fit=crop&amp;w=1400&amp;q=84"
+            alt="Commercial airplane flying over golden clouds"
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="visual-badge">01 / AIR TRAVEL</span>
+          <span class="visual-caption">DOMESTIC &amp; INTERNATIONAL</span>
+        </div>
+        <div class="showcase-copy">
+          <div class="showcase-kicker">VARUNA TRAVELS · 01</div>
+          <h3>Flights &amp; <em>Itineraries.</em></h3>
+          <p>Thoughtful route comparison across domestic and international carriers — factoring in baggage allowances, sensible layover windows, and clear fare rules.</p>
+          <ul class="feature-bullets">
+            <li>Multi-city &amp; group air ticketing</li>
+            <li>Transparent fare &amp; cancellation conditions</li>
+            <li>Rebooking assistance when schedules shift</li>
+          </ul>
+          <a class="btn btn-brand" href="#travels-enquiry">Request flight options <span class="btn-arrow" aria-hidden="true">↓</span></a>
+        </div>
+      </article>
+
+      <article class="showcase-card" data-deck-card role="group" aria-roledescription="slide" aria-label="Hotels and holidays">
+        <div class="showcase-visual media-frame">
+          <img
+            src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&amp;fit=crop&amp;w=1400&amp;q=84"
+            alt="Warm sunlit courtyard of a boutique resort hotel"
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="visual-badge">02 / STAYS &amp; TOURS</span>
+          <span class="visual-caption">CURATED HOLIDAYS</span>
+        </div>
+        <div class="showcase-copy">
+          <div class="showcase-kicker">VARUNA TRAVELS · 02</div>
+          <h3>Hotels &amp; <em>Holidays.</em></h3>
+          <p>Vetted hotel stays, family vacations, spiritual circuits, and international holiday itineraries paced around how you actually like to travel.</p>
+          <ul class="feature-bullets">
+            <li>Verified hotels matched to location &amp; budget</li>
+            <li>Custom domestic &amp; international tour plans</li>
+            <li>Clear inclusions with zero surprise add-ons</li>
+          </ul>
+          <a class="btn btn-brand" href="#travels-enquiry">Plan a holiday <span class="btn-arrow" aria-hidden="true">↓</span></a>
+        </div>
+      </article>
+
+      <article class="showcase-card" data-deck-card role="group" aria-roledescription="slide" aria-label="Visa, corporate and ground transport">
+        <div class="showcase-visual media-frame">
+          <img
+            src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&amp;fit=crop&amp;w=1400&amp;q=84"
+            alt="Scenic highway stretching toward distant mountains at sunset"
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="visual-badge">03 / SUPPORT</span>
+          <span class="visual-caption">PASSPORTS · VISAS · CORPORATE</span>
+        </div>
+        <div class="showcase-copy">
+          <div class="showcase-kicker">VARUNA TRAVELS · 03</div>
+          <h3>Passports, Visas &amp; <em>Ground Travel.</em></h3>
+          <p>Structured visa checklist assistance, reliable airport pickups, chauffeur-driven ground transfers, and streamlined coordination for business travellers.</p>
+          <ul class="feature-bullets">
+            <li>Fresh/renewal passports &amp; international visa filing</li>
+            <li>Airport transfers &amp; intercity vehicles</li>
+            <li>Corporate travel desk &amp; invoicing</li>
+          </ul>
+          <a class="btn btn-brand" href="#travels-enquiry">Enquire for support <span class="btn-arrow" aria-hidden="true">↓</span></a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- DEDICATED PASSPORT & VISA ASSISTANCE SECTION -->
+  <section class="section-pad surface-base" id="passport-visa" aria-labelledby="travels-passport-title">
+    <div class="page-wrap value-grid">
+      <div class="value-visual media-frame reveal-up">
+        <img
+          src="https://images.unsplash.com/photo-1488085061387-422e29b40080?auto=format&amp;fit=crop&amp;w=1400&amp;q=84"
+          alt="International departure desk and travel documentation readiness"
+          loading="lazy"
+          decoding="async"
+        />
+        <div class="value-visual-note">
+          <span>PASSPORT &amp; VISA DESK</span>
+          <strong>Accurate paperwork.<br />Less stress.</strong>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label reveal-up">PASSPORT &amp; VISA SERVICES</div>
+        <h2 class="display-heading reveal-up" id="travels-passport-title">
+          Complete passport &amp; visa<br /><em>desk assistance.</em>
+        </h2>
+        <p class="section-intro reveal-up">
+          Whether you need a fresh Indian passport, an urgent renewal, or a multi-country tourist, business, or medical visa, our Civil Lines desk guides every document, form, and appointment slot clearly.
+        </p>
+
+        <div class="cost-list reveal-up">
+          <div class="cost-row">
+            <span>Fresh &amp; Renewal Passports</span>
+            <small>Application filing, re-issue, name/address updates &amp; PSK slots</small>
+          </div>
+          <div class="cost-row">
+            <span>Tatkaal Passport Guidance</span>
+            <small>Document readiness checklist for urgent travel timelines</small>
+          </div>
+          <div class="cost-row">
+            <span>Tourist, Business &amp; Family Visas</span>
+            <small>Schengen, UK, US, UAE, Singapore, Thailand &amp; global destinations</small>
+          </div>
+          <div class="cost-row">
+            <span>Supporting Travel Documentation</span>
+            <small>Travel insurance, flight &amp; hotel proofs, cover letters</small>
+          </div>
+        </div>
+
+        <div class="notice-panel reveal-up">
+          All passport issuance and visa approval decisions are made exclusively by official government authorities and embassies. Varuna Travels provides independent application, checklist, and appointment support.
+        </div>
+
+        <div class="hero-actions reveal-up">
+          <a class="btn btn-brand" href="#travels-enquiry">
+            Ask About Passport or Visa <span class="btn-arrow" aria-hidden="true">↓</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad surface-alt">
+    <div class="page-wrap">
+      <div class="section-header-row">
+        <div>
+          <div class="section-label reveal-up">THE JOURNEY</div>
+          <h2 class="display-heading reveal-up">A clear route from<br /><em>enquiry to departure.</em></h2>
+        </div>
+        <p class="section-intro reveal-up">All bookings remain subject to supplier availability, airline fare rules, and official embassy visa decisions.</p>
+      </div>
+
+      <div class="steps-grid">
+        <article class="step-card reveal-up">
+          <span class="step-num">01</span>
+          <h3>Share your trip</h3>
+          <p>Tell us your destinations, travel window, traveller count, and comfort preferences.</p>
+        </article>
+        <article class="step-card reveal-up">
+          <span class="step-num">02</span>
+          <h3>Compare clear options</h3>
+          <p>Review curated flight, stay, and itinerary choices with full pricing and terms.</p>
+        </article>
+        <article class="step-card reveal-up">
+          <span class="step-num">03</span>
+          <h3>Confirm &amp; prepare</h3>
+          <p>Approve your selection, complete payments transparently, and prepare visa or travel documents.</p>
+        </article>
+        <article class="step-card reveal-up">
+          <span class="step-num">04</span>
+          <h3>Travel supported</h3>
+          <p>Receive consolidated vouchers, transfer contacts, and responsive desk support.</p>
+        </article>
+      </div>
+
+      <div class="quote-panel reveal-up">
+        <div class="quote-panel-visual media-frame">
+          <img
+            src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&amp;fit=crop&amp;w=1100&amp;q=84"
+            alt="Travel maps and itinerary planning essentials"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <div class="quote-panel-copy">
+          <div class="section-label">LOCAL TRUST · LIVE PROFILE</div>
+          <h3>Rooted in Civil Lines, Prayagraj.</h3>
+          <p>Varuna Travels operates from 5, Tulsiani Plaza, M.G. Marg, Civil Lines, Prayagraj. You can view our live location, directions, and up-to-date customer reviews directly on Google Maps.</p>
+          <a class="btn btn-outline" href="https://www.google.com/maps/search/?api=1&amp;query=Varuna+Travels+5+Tulsiani+Plaza+Prayagraj" target="_blank" rel="noopener noreferrer">
+            View Varuna Travels on Google Maps <span class="btn-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad surface-base" id="travels-faq">
+    <div class="page-wrap">
+      <div class="section-label reveal-up">FREQUENTLY ASKED QUESTIONS</div>
+      <h2 class="display-heading reveal-up">Clear answers before<br /><em>you book.</em></h2>
+
+      <div class="faq-list">
+        <details class="faq-item reveal-up">
+          <summary>Do you only serve travellers based in Prayagraj? <span class="faq-icon" aria-hidden="true">+</span></summary>
+          <div class="faq-body"><p>No. While our physical office is in Civil Lines, Prayagraj, we coordinate domestic and international flights, tours, hotels, and ground arrangements for travellers across India and abroad.</p></div>
+        </details>
+        <details class="faq-item reveal-up">
+          <summary>What passport services do you assist with? <span class="faq-icon" aria-hidden="true">+</span></summary>
+          <div class="faq-body"><p>We assist with fresh Indian passport applications, passport renewals/re-issues, minor passports, Tatkaal readiness checklists, and Passport Seva Kendra (PSK) appointment scheduling. Biometrics and final issuance are completed directly at the official PSK.</p></div>
+        </details>
+        <details class="faq-item reveal-up">
+          <summary>Can you guarantee visa approval? <span class="faq-icon" aria-hidden="true">+</span></summary>
+          <div class="faq-body"><p>No travel agency can guarantee visa approval—final decisions rest solely with the relevant embassy or consulate. We assist with accurate checklists, itinerary documentation, and appointment coordination to reduce avoidable paperwork errors.</p></div>
+        </details>
+        <details class="faq-item reveal-up">
+          <summary>How are corporate travel accounts handled? <span class="faq-icon" aria-hidden="true">+</span></summary>
+          <div class="faq-body"><p>We work with businesses on repeatable flight, hotel, and ground-transfer coordination with clear GST-compliant invoicing and dedicated contact support for schedule changes.</p></div>
+        </details>
+        <details class="faq-item reveal-up">
+          <summary>Are cancellation and rescheduling rules disclosed before booking? <span class="faq-icon" aria-hidden="true">+</span></summary>
+          <div class="faq-body"><p>Yes. Before confirming any ticket or hotel, we share the airline or property's fare conditions, refundability, and any applicable service charges in writing.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+    <!-- VERIFIED GOOGLE MAPS RATING BAND (4.7 ★ · 39 REVIEWS) -->
+  <section class="google-proof-band" id="google-reviews" aria-label="Varuna Travels verified Google rating">
+    <div class="page-wrap">
+      <div class="google-proof-card">
+        <div class="google-proof-left">
+          <div class="google-rating-pill">
+            <strong>4.7</strong>
+            <div>
+              <div class="google-stars" aria-label="4.7 out of 5 stars">★★★★★</div>
+              <small>39 Google Reviews</small>
+            </div>
+          </div>
+          <div class="google-proof-copy">
+            <strong>Trusted in Civil Lines, Prayagraj since 1974</strong>
+            <span>Praised on Google Maps for smooth trip planning, family visa assistance, reasonable charges &amp; cordial staff.</span>
+          </div>
+        </div>
+        <div class="google-proof-actions">
+          <a class="btn btn-brand" href="reviews.html">Read Reviews →</a>
+          <a class="btn btn-outline" href="https://www.google.com/maps/search/?api=1&amp;query=Varuna+Travels+5+Tulsiani+Plaza+Civil+Lines+Prayagraj" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad surface-alt" id="travels-enquiry">
+    <div class="page-wrap contact-layout">
+      <div>
+        <div class="section-label reveal-up">VARUNA TRAVELS DESK</div>
+        <h2 class="display-heading reveal-up">Start planning<br /><em>your next trip.</em></h2>
+        <p class="section-intro reveal-up">Share your travel window, destinations, and passenger count. Our travel desk will respond with clear options and transparent estimates.</p>
+        <div class="contact-info-card reveal-up">
+          <div class="contact-seal-row">
+            <img src="assets/varuna-logo/varuna-mark-128.webp" alt="Varuna emblem" width="48" height="48" loading="lazy" />
+            <div>
+              <strong>Varuna Travels</strong>
+              <span>Civil Lines, Prayagraj</span>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <span>TRAVEL DESK PHONE</span>
+            <strong><a href="tel:+919335566600">+91 93355 66600</a></strong>
+            <p>Speak directly with our Prayagraj desk.</p>
+          </div>
+          <div class="contact-info-item">
+            <span>OFFICE ADDRESS</span>
+            <strong>5, Tulsiani Plaza, M.G. Marg, Civil Lines, Prayagraj – 211001</strong>
+            <p>Uttar Pradesh, India</p>
+          </div>
+        </div>
+      </div>
+
+      <form class="enquiry-form reveal-up" id="travelsEnquiryForm" data-enquiry-form data-default-service="Varuna Travels" novalidate>
+  <div class="form-heading">
+    <div class="section-label section-label-light">FAST FREE DESK · NO LOGIN</div>
+    <h3>Get travel options & fares</h3>
+    <p>Flights, hotels, tours, passports, or visas — share your number for fast options.</p>
+  </div>
+
+  <div class="hp-field" aria-hidden="true">
+    <label>Leave this field blank<input type="text" name="company_website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  <div class="form-row">
+    <label class="form-field">
+      <span class="form-field-label">Your name *</span>
+      <input type="text" name="name" autocomplete="name" minlength="2" maxlength="120" placeholder="Full name" required />
+    </label>
+    <label class="form-field">
+      <span class="form-field-label">Phone / WhatsApp *</span>
+      <input type="tel" name="phone" autocomplete="tel" minlength="6" maxlength="32" placeholder="+91 / +44 / +1 ..." required />
+    </label>
+  </div>
+
+  <div class="form-row">
+    <label class="form-field">
+      <span class="form-field-label">Service / Treatment *</span>
+      <select name="service" required>
+        <option value="Varuna Travels" selected>Flights, Hotels &amp; Holiday Packages</option>
+        <option value="Passport &amp; Visa Assistance">Passport &amp; Visa Assistance</option>
+        <option value="Varuna Yatra">Varuna Yatra (Sacred Temples)</option>
+        <option value="Varuna Health">Varuna Health (Medical Travel)</option>
+        <option value="Corporate Travel">Corporate Travel</option>
+      </select>
+    </label>
+    <label class="form-field">
+      <span class="form-field-label">Email (optional)</span>
+      <input type="email" name="email" autocomplete="email" maxlength="160" placeholder="Optional — for written quote" />
+    </label>
+  </div>
+
+  <label class="form-field">
+    <span class="form-field-label">How can we help? *</span>
+    <textarea name="message" rows="3" minlength="6" maxlength="2000" placeholder="Share destination, tentative dates, and number of travellers..." required></textarea>
+  </label>
+
+  <label class="consent-check">
+    <input type="checkbox" name="consent" required />
+    <span>I allow Varuna Travels to contact me on WhatsApp, phone, or email regarding this trip enquiry.</span>
+  </label>
+
+  <button class="btn btn-gold form-submit" type="submit">
+    Get Travel Options <span class="btn-arrow" aria-hidden="true">↗</span>
+  </button>
+
+  <p class="form-status" role="status" aria-live="polite">
+    100% free coordination · Official reply on WhatsApp or phone within 24 hours.
+  </p>
+</form>
+    </div>
+  </section>
+</main>
+
+<button class="side-rail-mobile-trigger" type="button" data-side-rail-mobile aria-expanded="false" aria-controls="pageSideRail">
+  ☰ On this page
+</button>
+<aside class="side-rail-nav" id="pageSideRail" data-side-rail aria-label="On this page sections">
+  <div class="side-rail-head">
+    <span class="side-rail-title">On this page</span>
+    <button class="side-rail-toggle" type="button" data-side-rail-toggle aria-pressed="true" aria-label="Switch side menu between Auto and Closed" title="Switch between Auto-open on scroll and Closed">
+      <span data-rail-icon aria-hidden="true">⚡</span><span class="side-rail-toggle-text" data-rail-mode-label>Auto</span>
+    </button>
+  </div>
+  <nav class="side-rail-list">
+    <a class="side-rail-link is-active" href="#travels-overview" title="Overview"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Overview</span></a>
+    <a class="side-rail-link" href="#travels-services" title="Flights & Tours"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Flights & Tours</span></a>
+    <a class="side-rail-link" href="#passport-visa" title="Passport & Visa"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Passport & Visa</span></a>
+    <a class="side-rail-link" href="#travels-faq" title="FAQs"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">FAQs</span></a>
+    <a class="side-rail-link" href="#google-reviews" title="Reviews (4.7 ★)"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Reviews (4.7 ★)</span></a>
+    <a class="side-rail-link" href="#travels-enquiry" title="Enquire Now"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Enquire Now</span></a>
+  </nav>
+</aside>
+
+<footer class="site-footer">
+  <div class="page-wrap footer-main">
+    <div class="footer-brand-block">
+      <a class="brand" href="index.html" aria-label="Varuna Travels home">
+        <img
+          class="brand-mark brand-mark-footer"
+          src="assets/varuna-logo/varuna-mark-128.webp"
+          alt="Varuna emblem"
+          width="44"
+          height="44"
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="brand-type">VARUNA TRAVELS<span class="brand-dot">.</span><small>EST. 1974 · PRAYAGRAJ</small></span>
+      </a>
+      <p>Trusted travel planning, medical travel coordination (Varuna Health), and sacred temple journeys (Varuna Yatra) — anchored from Civil Lines, Prayagraj since 1974.</p>
+    </div>
+
+    <div class="footer-col">
+      <strong>SERVICES</strong>
+      <a href="varuna-travels.html">Varuna Travels (Flights &amp; Visas)</a>
+      <a href="medical-assist.html">Varuna Health (Hospitals &amp; Doctors)</a>
+      <a href="varuna-yatra.html">Varuna Yatra (Sacred Temples)</a>
+      <a href="varuna-travels.html#passport-visa">Passport &amp; Visa Desk</a>
+    </div>
+
+    <div class="footer-col">
+      <strong>VARUNA HEALTH</strong>
+      <a href="hospitals.html">Find Hospitals</a>
+      <a href="doctors.html">Find Doctors</a>
+      <a href="specialities.html">30+ Specialities</a>
+      <a href="patient-journey.html">Patient Journey</a>
+      <a href="reviews.html">Google Reviews (4.7 ★)</a>
+    </div>
+
+    <div class="footer-col">
+      <strong>PRAYAGRAJ DESK</strong>
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=Varuna+Travels+5+Tulsiani+Plaza+Civil+Lines+Prayagraj" target="_blank" rel="noopener noreferrer">5, Tulsiani Plaza, Civil Lines, Prayagraj ↗</a>
+      <a href="tel:+919335566600">+91 93355 66600 (Mon–Sat, 10 AM–8 PM)</a>
+      <a href="https://wa.me/919335566600?text=Hello%20Varuna%20Travels%2C%20I%20would%20like%20assistance." target="_blank" rel="noopener noreferrer">WhatsApp Desk ↗</a>
+      <a href="about.html">About Us</a>
+      <a href="partners.html">Partners</a>
+      <a href="privacy.html">Privacy Notice</a>
+      <a href="portal/login.html">Staff Desk ↗</a>
+    </div>
+  </div>
+
+  <div class="page-wrap footer-bottom">
+    <span>© <span id="year"></span> VARUNA TRAVELS · VARUNA HEALTH · VARUNA YATRA</span>
+    <span>CIVIL LINES, PRAYAGRAJ · EST. 1974</span>
+    <a href="#top">BACK TO TOP ↑</a>
+  </div>
+
+  <p class="site-disclaimer page-wrap">
+    Varuna Travels (5, Tulsiani Plaza, M.G. Marg, Civil Lines, Prayagraj – 211001, Uttar Pradesh, India). Varuna Health provides strictly non-clinical travel and logistics facilitation; all medical diagnosis, treatment decisions, and clinical care remain exclusively with qualified hospitals and doctors.
+  </p>
+</footer>
+</body>
+</html>

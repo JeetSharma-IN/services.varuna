@@ -1,0 +1,9 @@
+# Cloudflare Pages / Netlify-style headers. GitHub Pages does not apply this file.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  # Replace api.your-domain.example with the exact production API host.
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://images.unsplash.com https://api.your-domain.example https: data: blob:; connect-src 'self' https://api.your-domain.example; frame-ancestors 'none'; base-uri 'self'; form-action 'self'

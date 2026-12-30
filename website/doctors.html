@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="description" content="Explore verified specialist profiles from participating Indian hospitals. All clinical decisions remain exclusively with qualified doctors." />
+  <title>Doctors & Specialists | Varuna — Varuna Health</title>
+  <link rel="icon" href="assets/varuna-logo/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/varuna-logo/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/varuna-logo/favicon-16.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="assets/varuna-logo/varuna-mark-512.png" />
+  <link rel="manifest" href="site.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <script src="assets/js/theme-init.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@500;600;700;800&amp;family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=10.4" />
+  <link rel="stylesheet" href="directory.css?v=10.4" />
+  <script src="api-config.js"></script>
+  <script defer src="script.js?v=10.4"></script>
+  <script defer src="directory.js?v=10.4"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
+
+<header class="site-header" id="top">
+  <div class="nav-shell">
+    <a class="brand" href="medical-assist.html" aria-label="VARUNA HEALTH home">
+      <img
+        class="brand-mark"
+        src="assets/varuna-logo/varuna-mark-128.webp"
+        alt="Varuna emblem"
+        width="38"
+        height="38"
+        decoding="async"
+      />
+      <span class="brand-type">VARUNA HEALTH<span class="brand-dot">.</span><small>HOSPITALS · DOCTORS · CARE</small></span>
+    </a>
+
+    <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+      <a class="nav-link" href="varuna-travels.html">Travels</a>
+
+      <div class="nav-dropdown" id="servicesDropdown">
+        <button class="nav-dropdown-trigger has-active" id="servicesDropdownBtn" type="button" aria-expanded="false" aria-controls="servicesMenu">
+          Varuna Health <span class="nav-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="nav-dropdown-menu" id="servicesMenu" role="region" aria-label="Varuna Health hospitals, doctors and specialities">
+          <a class="nav-dropdown-item" href="medical-assist.html">
+            <span class="nav-item-badge" aria-hidden="true">01</span>
+            <div>
+              <strong>Varuna Health Overview</strong>
+              <span>Hospitals, doctors, costs &amp; patient coordination</span>
+            </div>
+          </a>
+          <a class="nav-dropdown-item" href="hospitals.html">
+            <span class="nav-item-badge" aria-hidden="true">02</span>
+            <div>
+              <strong>Find Hospitals</strong>
+              <span>Verified Indian hospitals with photos &amp; addresses</span>
+            </div>
+          </a>
+          <a class="nav-dropdown-item" href="doctors.html" aria-current="page">
+            <span class="nav-item-badge" aria-hidden="true">03</span>
+            <div>
+              <strong>Find Doctors</strong>
+              <span>Specialists, qualifications &amp; consultation help</span>
+            </div>
+          </a>
+          <a class="nav-dropdown-item" href="specialities.html">
+            <span class="nav-item-badge" aria-hidden="true">04</span>
+            <div>
+              <strong>30+ Specialities</strong>
+              <span>Cardiology, Oncology, Ortho, Eye, IVF &amp; more</span>
+            </div>
+          </a>
+          <a class="nav-dropdown-item" href="patient-journey.html">
+            <span class="nav-item-badge" aria-hidden="true">05</span>
+            <div>
+              <strong>Patient Journey</strong>
+              <span>Step-by-step travel, visa &amp; recovery support</span>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <a class="nav-link" href="varuna-yatra.html">Varuna Yatra</a>
+      <a class="nav-link" href="reviews.html">Reviews</a>
+      <a class="nav-link" href="about.html">About</a>
+      <a class="nav-cta" href="contact.html">Free Quote <span aria-hidden="true">↗</span></a>
+    </nav>
+
+    <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme">
+      <span class="theme-toggle-track" aria-hidden="true">
+        <span class="theme-toggle-thumb">
+          <span class="theme-sun">☀</span>
+          <span class="theme-moon">☾</span>
+        </span>
+      </span>
+      <span class="theme-toggle-label" id="themeLabel">LIGHT</span>
+    </button>
+
+    <button class="menu-toggle" id="menuToggle" type="button" aria-controls="mainNav" aria-expanded="false" aria-label="Open navigation">
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="inner-hero" id="doctors-top">
+    <div class="inner-hero-media" aria-hidden="true">
+      <img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&amp;fit=crop&amp;w=1800&amp;q=84" alt="" fetchpriority="high" />
+    </div>
+    <div class="page-wrap inner-hero-content">
+      <div class="eyebrow eyebrow-light"><span class="eyebrow-dot"></span> VARUNA DIRECTORY / DOCTORS</div>
+      <h1>Medical specialists,<br /><em>verified credentials.</em></h1>
+      <p>Informational profiles of verified clinicians at participating hospitals. Clinical suitability, diagnosis, and treatment recommendations remain solely with the treating hospital and doctor.</p>
+    </div>
+  </section>
+
+  <nav class="cms-subbar" aria-label="Directory &amp; CMS navigation">
+    <div class="page-wrap cms-subbar-inner" data-cms-navigation>
+      <a class="cms-sub-link" href="index.html">Home</a>
+      <a class="cms-sub-link" href="hospitals.html">Hospitals</a>
+      <a class="cms-sub-link" href="doctors.html">Doctors</a>
+      <a class="cms-sub-link" href="specialities.html">Specialities</a>
+      <a class="cms-sub-link" href="patient-journey.html">Patient Journey</a>
+      <a class="cms-sub-link cms-sub-cta" href="request-assistance.html">Request Assistance ↗</a>
+    </div>
+  </nav>
+
+  <section class="section-pad surface-base" id="doctors-list">
+    <div class="page-wrap">
+      <div class="directory-toolbar">
+        <div class="directory-search">
+          <input data-directory-search type="search" placeholder="Search doctors by name, speciality, hospital, or language…" aria-label="Search doctors by name, speciality, hospital, or language…" />
+        </div>
+        <span class="directory-count" data-directory-count aria-live="polite">Loading verified records…</span>
+      </div>
+
+      <div class="directory-grid" data-directory-list="doctors">
+        <div class="directory-empty">Loading verified directory…</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band" id="doctors-cta">
+    <div class="page-wrap cta-band-inner">
+      <div class="section-label section-label-light">VARUNA HEALTH</div>
+      <h2 class="display-heading">Need help coordinating<br /><em>your medical journey?</em></h2>
+      <p>Varuna provides strictly non-clinical logistics and coordination. Share your requirements in 30 seconds — no account or login needed. Get official hospital introductions, clear estimates, or chat with us on WhatsApp.</p>
+      <div class="hero-actions">
+        <a class="btn btn-gold" href="medical-assist.html#medical-enquiry">Get Free Estimate <span class="btn-arrow" aria-hidden="true">↗</span></a>
+        <a class="btn btn-outline-light" href="medical-assist.html#care-directory">Explore Medical Assist <span class="btn-arrow" aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<button class="side-rail-mobile-trigger" type="button" data-side-rail-mobile aria-expanded="false" aria-controls="pageSideRail">
+  ☰ On this page
+</button>
+<aside class="side-rail-nav" id="pageSideRail" data-side-rail aria-label="On this page sections">
+  <div class="side-rail-head">
+    <span class="side-rail-title">On this page</span>
+    <button class="side-rail-toggle" type="button" data-side-rail-toggle aria-pressed="true" aria-label="Switch side menu between Auto and Closed" title="Switch between Auto-open on scroll and Closed">
+      <span data-rail-icon aria-hidden="true">⚡</span><span class="side-rail-toggle-text" data-rail-mode-label>Auto</span>
+    </button>
+  </div>
+  <nav class="side-rail-list">
+    <a class="side-rail-link is-active" href="#doctors-top" title="Top"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Top</span></a>
+    <a class="side-rail-link" href="#doctors-list" title="Doctors List"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Doctors List</span></a>
+    <a class="side-rail-link" href="hospitals.html" title="Hospitals"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Hospitals</span></a>
+    <a class="side-rail-link" href="specialities.html" title="Specialities"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Specialities</span></a>
+    <a class="side-rail-link" href="#doctors-cta" title="Get Estimate"><span class="side-rail-dot" aria-hidden="true"></span><span class="side-rail-text">Get Estimate</span></a>
+  </nav>
+</aside>
+
+<footer class="site-footer">
+  <div class="page-wrap footer-main">
+    <div class="footer-brand-block">
+      <a class="brand" href="index.html" aria-label="Varuna Travels home">
+        <img
+          class="brand-mark brand-mark-footer"
+          src="assets/varuna-logo/varuna-mark-128.webp"
+          alt="Varuna emblem"
+          width="44"
+          height="44"
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="brand-type">VARUNA TRAVELS<span class="brand-dot">.</span><small>EST. 1974 · PRAYAGRAJ</small></span>
+      </a>
+      <p>Trusted travel planning, medical travel coordination (Varuna Health), and sacred temple journeys (Varuna Yatra) — anchored from Civil Lines, Prayagraj since 1974.</p>
+    </div>
+
+    <div class="footer-col">
+      <strong>SERVICES</strong>
+      <a href="varuna-travels.html">Varuna Travels (Flights &amp; Visas)</a>
+      <a href="medical-assist.html">Varuna Health (Hospitals &amp; Doctors)</a>
+      <a href="varuna-yatra.html">Varuna Yatra (Sacred Temples)</a>
+      <a href="varuna-travels.html#passport-visa">Passport &amp; Visa Desk</a>
+    </div>
+
+    <div class="footer-col">
+      <strong>VARUNA HEALTH</strong>
+      <a href="hospitals.html">Find Hospitals</a>
+      <a href="doctors.html">Find Doctors</a>
+      <a href="specialities.html">30+ Specialities</a>
+      <a href="patient-journey.html">Patient Journey</a>
+      <a href="reviews.html">Google Reviews (4.7 ★)</a>
+    </div>
+
+    <div class="footer-col">
+      <strong>PRAYAGRAJ DESK</strong>
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=Varuna+Travels+5+Tulsiani+Plaza+Civil+Lines+Prayagraj" target="_blank" rel="noopener noreferrer">5, Tulsiani Plaza, Civil Lines, Prayagraj ↗</a>
+      <a href="tel:+919335566600">+91 93355 66600 (Mon–Sat, 10 AM–8 PM)</a>
+      <a href="https://wa.me/919335566600?text=Hello%20Varuna%20Travels%2C%20I%20would%20like%20assistance." target="_blank" rel="noopener noreferrer">WhatsApp Desk ↗</a>
+      <a href="about.html">About Us</a>
+      <a href="partners.html">Partners</a>
+      <a href="privacy.html">Privacy Notice</a>
+      <a href="portal/login.html">Staff Desk ↗</a>
+    </div>
+  </div>
+
+  <div class="page-wrap footer-bottom">
+    <span>© <span id="year"></span> VARUNA TRAVELS · VARUNA HEALTH · VARUNA YATRA</span>
+    <span>CIVIL LINES, PRAYAGRAJ · EST. 1974</span>
+    <a href="#top">BACK TO TOP ↑</a>
+  </div>
+
+  <p class="site-disclaimer page-wrap">
+    Varuna Travels (5, Tulsiani Plaza, M.G. Marg, Civil Lines, Prayagraj – 211001, Uttar Pradesh, India). Varuna Health provides strictly non-clinical travel and logistics facilitation; all medical diagnosis, treatment decisions, and clinical care remain exclusively with qualified hospitals and doctors.
+  </p>
+</footer>
+</body>
+</html>
