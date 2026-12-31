@@ -70,7 +70,7 @@
     if (options.body && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
       headers.set('Content-Type', 'application/json');
     }
-    headers.set('Accept', 'application/json');
+    if (!headers.has('Accept')) headers.set('Accept', 'application/json');
     return fetch(`${API}${path}`, { ...options, headers, credentials: 'include' });
   }
 
@@ -1118,10 +1118,10 @@ Varuna Coordination Desk`
   }
 
   async function exportLeadsCsv() {
-    let res = await raw('/api/v1/admin/requests/export.csv');
+    let res = await raw('/api/v1/admin/requests/export.csv', { headers: { Accept: 'text/csv, */*' } });
     if (res.status === 401) {
       await refreshAccess();
-      res = await raw('/api/v1/admin/requests/export.csv');
+      res = await raw('/api/v1/admin/requests/export.csv', { headers: { Accept: 'text/csv, */*' } });
     }
     if (!res.ok) throw new Error('Could not export CSV right now.');
     const blob = await res.blob();
@@ -2134,10 +2134,10 @@ Varuna Coordination Desk`
     }
     status('backupDownloadStatus', 'Exporting all database tables and uploaded photos into one .zip file…', '');
     try {
-      let res = await raw('/api/v1/admin/backup/download');
+      let res = await raw('/api/v1/admin/backup/download', { headers: { Accept: 'application/zip, application/octet-stream, */*' } });
       if (res.status === 401) {
         await refreshAccess();
-        res = await raw('/api/v1/admin/backup/download');
+        res = await raw('/api/v1/admin/backup/download', { headers: { Accept: 'application/zip, application/octet-stream, */*' } });
       }
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
