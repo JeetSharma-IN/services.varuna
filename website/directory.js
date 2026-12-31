@@ -1,4 +1,4 @@
-/* VRYZONICS V9.1 — Care Directory Renderer */
+/* VARUNA V11.0 — Care Directory Renderer */
 (() => {
   'use strict';
 
@@ -71,6 +71,17 @@
       img.alt = label || 'Varuna directory image';
       img.loading = 'lazy';
       img.decoding = 'async';
+      img.addEventListener('error', () => {
+        bg.remove();
+        img.remove();
+        const ph = el('div', 'directory-card-placeholder');
+        const logo = document.createElement('img');
+        logo.src = 'assets/varuna-logo/varuna-mark-128.webp';
+        logo.alt = '';
+        logo.loading = 'lazy';
+        ph.append(logo, el('span', '', isDoctor ? 'VERIFIED SPECIALIST' : 'PARTNER HOSPITAL'));
+        wrap.prepend(ph);
+      }, { once: true });
       wrap.append(bg, img);
     } else {
       const ph = el('div', 'directory-card-placeholder');

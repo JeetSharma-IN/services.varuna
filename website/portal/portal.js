@@ -393,9 +393,85 @@
     return trimmed;
   }
 
+  function sanitizePhoneValue(val) {
+    return String(val || '').replace(/[^0-9+\s\-()]/g, '').replace(/(?!^)\+/g, '');
+  }
+
+  function attachPhoneGuard(input) {
+    if (!input || input.dataset.phoneGuarded) return;
+    input.dataset.phoneGuarded = '1';
+    input.setAttribute('inputmode', 'tel');
+    input.addEventListener('input', () => {
+      const cleaned = sanitizePhoneValue(input.value);
+      if (cleaned !== input.value) input.value = cleaned;
+    });
+  }
+
+  function isValidPhone(val, required = false) {
+    const v = String(val || '').trim();
+    if (!v) return !required;
+    const digits = v.replace(/[^0-9]/g, '');
+    return digits.length >= 7 && digits.length <= 15 && /^\+?[0-9][0-9\s\-()]{5,34}$/.test(v);
+  }
+
+  function initPortalPhoneGuards() {
+    $$('input[type="tel"], input[name="phone"], input[name="contactPhone"]').forEach(attachPhoneGuard);
+  }
+
+  function setUploadStatus(elNode, text, state = '') {
+    if (!elNode) return;
+    elNode.textContent = text;
+    elNode.className = state ? `dir-upload-status is-${state}` : 'muted dir-upload-status';
+  }
+
+  async function normalizeImageForUpload(file) {
+    const supported = ['image/jpeg', 'image/png', 'image/webp'];
+    // Keep genuinely small JPG/PNG/WebP files untouched; convert AVIF/GIF/HEIC/oversized images via Canvas.
+    if (supported.includes(file.type) && file.size <= 4.5 * 1024 * 1024) {
+      return file;
+    }
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const objUrl = URL.createObjectURL(file);
+      img.onload = () => {
+        try {
+          const maxDim = 1600;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            const ratio = Math.min(maxDim / width, maxDim / height);
+            width = Math.max(1, Math.round(width * ratio));
+            height = Math.max(1, Math.round(height * ratio));
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          canvas.toBlob(blob => {
+            URL.revokeObjectURL(objUrl);
+            if (!blob) {
+              reject(new Error('Could not convert this image. Please choose a JPG, PNG, or WebP file.'));
+              return;
+            }
+            resolve(new File([blob], 'photo.jpg', { type: 'image/jpeg' }));
+          }, 'image/jpeg', 0.88);
+        } catch (err) {
+          URL.revokeObjectURL(objUrl);
+          reject(err);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        reject(new Error('Unsupported image format. Please choose a JPG, PNG, or WebP photo.'));
+      };
+      img.src = objUrl;
+    });
+  }
+
   async function uploadDirectoryPhoto(file) {
+    const prepared = await normalizeImageForUpload(file);
     const fd = new FormData();
-    fd.append('file', file);
+    fd.append('file', prepared, prepared.name || 'photo.jpg');
     const res = await api('/api/v1/admin/media/upload', { method: 'POST', body: fd });
     return res.imageUrl;
   }
@@ -942,7 +1018,7 @@ Varuna Coordination Desk`
       });
 
     const fName = el('input', { name: 'contactName', required: true, maxlength: 120, placeholder: 'Customer full name' });
-    const fPhone = el('input', { name: 'contactPhone', required: true, minlength: 6, maxlength: 32, placeholder: '+91 / WhatsApp number *' });
+    const fPhone = el('input', { name: 'contactPhone', type: 'tel', required: true, minlength: 6, maxlength: 32, placeholder: '+91 / WhatsApp number *' }); attachPhoneGuard(fPhone);
     const fEmail = el('input', { name: 'contactEmail', type: 'email', maxlength: 160, placeholder: 'Optional email address' });
     const fLoc = el('input', { name: 'contactLocation', maxlength: 160, placeholder: 'City / Country' });
     const fFollowUp = el('input', { name: 'followUpDate', type: 'date' });
@@ -1001,6 +1077,12 @@ Varuna Coordination Desk`
     form.querySelector('.secondary-btn').addEventListener('click', closeModal);
     form.addEventListener('submit', async ev => {
       ev.preventDefault();
+      if (!isValidPhone(fPhone.value, true)) {
+        msgEl.textContent = 'Enter a valid phone / WhatsApp number using digits only (7 to 15 digits).';
+        msgEl.className = 'status-msg error';
+        fPhone.focus();
+        return;
+      }
       try {
         const created = await api('/api/v1/admin/requests', {
           method: 'POST',
@@ -1189,7 +1271,7 @@ Varuna Coordination Desk`
   function openEditUserModal(u) {
     const form = el('form', { className: 'portal-form' });
     const fName = el('input', { name: 'fullName', required: true, maxlength: 120, value: u.fullName || '' });
-    const fPhone = el('input', { name: 'phone', maxlength: 32, value: u.phone || '' });
+    const fPhone = el('input', { name: 'phone', type: 'tel', maxlength: 32, value: u.phone || '' }); attachPhoneGuard(fPhone);
     const fCity = el('input', { name: 'city', maxlength: 100, value: u.city || '' });
     const fCountry = el('input', { name: 'country', maxlength: 100, value: u.country || '' });
     const fDob = el('input', { name: 'dateOfBirth', type: 'date', value: u.dateOfBirth || '' });
@@ -1388,26 +1470,36 @@ Varuna Coordination Desk`
       const beds = el('input', { type: 'number', min: 1, max: 20000, value: d.bedCount ?? '' });
       const accr = el('input', { maxlength: 300, value: d.accreditation || '' });
       const specs = el('input', { maxlength: 500, value: d.specialitiesSummary || '' });
-      const phone = el('input', { maxlength: 40, value: d.phone || '' });
+      const phone = el('input', { type: 'tel', maxlength: 40, value: d.phone || '' }); attachPhoneGuard(phone);
       const webUrl = el('input', { type: 'url', maxlength: 500, value: d.websiteUrl || '' });
       const imgUrl = el('input', { maxlength: 500, value: d.imageUrl || '' });
       const fileInput = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp' });
       const preview = el('img', { className: 'dir-upload-preview', alt: 'Hospital photo' });
       if (d.imageUrl) { preview.src = resolveMediaUrl(d.imageUrl); preview.hidden = false; } else { preview.hidden = true; }
-      const upStatus = el('span', { className: 'muted', text: 'Upload new JPG/PNG/WebP photo (optional)' });
+      const upStatus = el('span', { className: 'muted dir-upload-status', text: 'Upload new JPG/PNG/WebP photo (optional)' });
+      let hospUploadPromise = null;
       fileInput.addEventListener('change', async () => {
         const file = fileInput.files[0];
         if (!file) return;
-        upStatus.textContent = 'Uploading photo…';
-        try {
-          const uploadedUrl = await uploadDirectoryPhoto(file);
-          imgUrl.value = uploadedUrl;
-          preview.src = resolveMediaUrl(uploadedUrl);
-          preview.hidden = false;
-          upStatus.textContent = 'Photo uploaded! Click Save hospital.';
-        } catch (err) {
-          upStatus.textContent = err.message;
-        }
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+        setUploadStatus(upStatus, 'Uploading photo…', '');
+        hospUploadPromise = (async () => {
+          try {
+            const uploadedUrl = await uploadDirectoryPhoto(file);
+            imgUrl.value = uploadedUrl;
+            preview.src = resolveMediaUrl(uploadedUrl);
+            preview.hidden = false;
+            setUploadStatus(upStatus, 'Photo uploaded & ready! Click Save hospital.', 'success');
+          } catch (err) {
+            setUploadStatus(upStatus, err.message || 'Photo upload failed.', 'error');
+            throw err;
+          } finally {
+            if (submitBtn) submitBtn.disabled = false;
+            hospUploadPromise = null;
+          }
+        })();
+        hospUploadPromise.catch(() => {});
       });
 
       const overview = el('textarea', { maxlength: 5000, value: d.overview || '' });
@@ -1443,7 +1535,14 @@ Varuna Coordination Desk`
       form.querySelector('.secondary-btn').addEventListener('click', closeModal);
       form.addEventListener('submit', async ev => {
         ev.preventDefault();
+        if (!isValidPhone(phone.value, false)) {
+          msgEl.textContent = 'Public phone must contain digits only (7 to 15 digits).';
+          msgEl.className = 'status-msg error';
+          phone.focus();
+          return;
+        }
         try {
+          if (hospUploadPromise) await hospUploadPromise;
           await api(`/api/v1/admin/hospitals/${d.id}`, {
             method: 'PUT',
             body: JSON.stringify({
@@ -1509,20 +1608,30 @@ Varuna Coordination Desk`
       const fileInput = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp' });
       const preview = el('img', { className: 'dir-upload-preview', alt: 'Doctor photo' });
       if (d.imageUrl) { preview.src = resolveMediaUrl(d.imageUrl); preview.hidden = false; } else { preview.hidden = true; }
-      const upStatus = el('span', { className: 'muted', text: 'Upload new JPG/PNG/WebP photo (optional)' });
+      const upStatus = el('span', { className: 'muted dir-upload-status', text: 'Upload new JPG/PNG/WebP photo (optional)' });
+      let docUploadPromise = null;
       fileInput.addEventListener('change', async () => {
         const file = fileInput.files[0];
         if (!file) return;
-        upStatus.textContent = 'Uploading photo…';
-        try {
-          const uploadedUrl = await uploadDirectoryPhoto(file);
-          imgUrl.value = uploadedUrl;
-          preview.src = resolveMediaUrl(uploadedUrl);
-          preview.hidden = false;
-          upStatus.textContent = 'Photo uploaded! Click Save doctor.';
-        } catch (err) {
-          upStatus.textContent = err.message;
-        }
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+        setUploadStatus(upStatus, 'Uploading photo…', '');
+        docUploadPromise = (async () => {
+          try {
+            const uploadedUrl = await uploadDirectoryPhoto(file);
+            imgUrl.value = uploadedUrl;
+            preview.src = resolveMediaUrl(uploadedUrl);
+            preview.hidden = false;
+            setUploadStatus(upStatus, 'Photo uploaded & ready! Click Save doctor.', 'success');
+          } catch (err) {
+            setUploadStatus(upStatus, err.message || 'Photo upload failed.', 'error');
+            throw err;
+          } finally {
+            if (submitBtn) submitBtn.disabled = false;
+            docUploadPromise = null;
+          }
+        })();
+        docUploadPromise.catch(() => {});
       });
 
       const bio = el('textarea', { maxlength: 5000, value: d.biography || '' });
@@ -1556,6 +1665,7 @@ Varuna Coordination Desk`
         ev.preventDefault();
         const isCustom = specSel.value === '__CUSTOM__';
         try {
+          if (docUploadPromise) await docUploadPromise;
           await api(`/api/v1/admin/doctors/${d.id}`, {
             method: 'PUT',
             body: JSON.stringify({
@@ -1627,7 +1737,7 @@ Varuna Coordination Desk`
       return;
     }
     host.innerHTML = `<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Details</th><th>Visibility</th><th>Actions</th></tr></thead><tbody>${data.map(d => {
-      const thumb = d.imageUrl ? `<img class="dir-table-thumb" src="${esc(resolveMediaUrl(d.imageUrl))}" alt="" loading="lazy">` : '';
+      const thumb = d.imageUrl ? `<img class="dir-table-thumb" src="${esc(resolveMediaUrl(d.imageUrl))}" alt="" loading="lazy" onerror="this.style.display='none'">` : '';
       const details = currentDirectoryTab === 'hospitals'
         ? [d.address, d.city, d.establishedYear ? `Since ${d.establishedYear}` : '', d.bedCount ? `${d.bedCount} beds` : '', d.accreditation].filter(Boolean).join(' · ')
         : [d.specialty, d.hospital, d.qualifications, d.experienceYears != null ? `${d.experienceYears} yrs` : '', d.description].filter(Boolean).slice(0, 4).join(' · ');
@@ -1679,6 +1789,7 @@ Varuna Coordination Desk`
   }
 
   function initAdminForms() {
+    initPortalPhoneGuards();
     // Auto-fill customer contact fields when selecting an existing customer in "Punch Request"
     $('#staffReqCustomerSelect')?.addEventListener('change', e => {
       const u = cachedUserLookup.find(x => x.id === e.target.value);
@@ -1845,21 +1956,31 @@ Varuna Coordination Desk`
     dirSpecSel?.addEventListener('change', syncCustomSpecVisibility);
     syncDirectoryFormFields();
 
+    let mainDirUploadPromise = null;
     dirPhotoFile?.addEventListener('change', async () => {
       const file = dirPhotoFile.files[0];
       if (!file) return;
-      if (dirPhotoStatus) dirPhotoStatus.textContent = 'Uploading photo…';
-      try {
-        const uploadedUrl = await uploadDirectoryPhoto(file);
-        if (dirImgUrlInput) dirImgUrlInput.value = uploadedUrl;
-        if (dirPhotoPreview) {
-          dirPhotoPreview.src = resolveMediaUrl(uploadedUrl);
-          dirPhotoPreview.hidden = false;
+      const submitBtn = dirForm?.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+      setUploadStatus(dirPhotoStatus, 'Uploading photo…', '');
+      mainDirUploadPromise = (async () => {
+        try {
+          const uploadedUrl = await uploadDirectoryPhoto(file);
+          if (dirImgUrlInput) dirImgUrlInput.value = uploadedUrl;
+          if (dirPhotoPreview) {
+            dirPhotoPreview.src = resolveMediaUrl(uploadedUrl);
+            dirPhotoPreview.hidden = false;
+          }
+          setUploadStatus(dirPhotoStatus, 'Photo uploaded & ready! Click Save & Publish.', 'success');
+        } catch (err) {
+          setUploadStatus(dirPhotoStatus, err.message || 'Photo upload failed.', 'error');
+          throw err;
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+          mainDirUploadPromise = null;
         }
-        if (dirPhotoStatus) dirPhotoStatus.textContent = 'Photo uploaded & ready! Click Save & Publish.';
-      } catch (err) {
-        if (dirPhotoStatus) dirPhotoStatus.textContent = err.message;
-      }
+      })();
+      mainDirUploadPromise.catch(() => {});
     });
 
     $$('[data-directory-tab]').forEach(b => b.addEventListener('click', () => {
@@ -1874,9 +1995,13 @@ Varuna Coordination Desk`
     dirForm?.addEventListener('submit', async e => {
       e.preventDefault();
       const form = e.currentTarget;
-      const f = new FormData(form);
-      const kind = f.get('kind');
       try {
+        if (mainDirUploadPromise) await mainDirUploadPromise;
+        const f = new FormData(form);
+        const kind = f.get('kind');
+        if (kind === 'hospital' && !isValidPhone(f.get('phone'), false)) {
+          throw new Error('Public desk phone must contain digits only (7 to 15 digits).');
+        }
         let path;
         let body;
         if (kind === 'hospital') {
@@ -1929,7 +2054,7 @@ Varuna Coordination Desk`
         status('directoryStatus', 'Saved & published cleanly!', true);
         form.reset();
         if (dirPhotoPreview) { dirPhotoPreview.hidden = true; dirPhotoPreview.removeAttribute('src'); }
-        if (dirPhotoStatus) dirPhotoStatus.textContent = 'Upload from computer or paste an HTTPS image link below.';
+        setUploadStatus(dirPhotoStatus, 'Upload from computer or paste an HTTPS image link below.', '');
         if (dirKindEl) dirKindEl.value = kind;
         syncDirectoryFormFields();
         currentDirectoryTab = kind === 'specialty' ? 'specialties' : (kind === 'doctor' ? 'doctors' : 'hospitals');

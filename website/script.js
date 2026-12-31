@@ -180,7 +180,7 @@
     });
 
     const currentFile = window.location.pathname.split('/').filter(Boolean).pop() || 'index.html';
-    const serviceFiles = ['varuna-travels.html', 'medical-assist.html', 'varuna-luxury.html'];
+    const serviceFiles = ['medical-assist.html', 'hospitals.html', 'doctors.html', 'specialities.html', 'patient-journey.html'];
     const dirFiles = ['hospitals.html', 'doctors.html', 'specialities.html', 'patient-journey.html', 'cms-page.html'];
     if (dirFiles.includes(currentFile)) $('#cmsNavDropdownBtn')?.classList.add('has-active');
     if (serviceFiles.includes(currentFile) && dropdownBtn) {
@@ -1397,10 +1397,18 @@
         }
 
         const fd = new FormData(form);
+        const rawPhone = String(fd.get('phone') || '').trim().replace(/[^0-9+\s\-()]/g, '').slice(0, 32);
+        const phoneDigits = rawPhone.replace(/[^0-9]/g, '');
+        if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+          status.textContent = 'Please enter a valid phone / WhatsApp number using digits only (7 to 15 digits).';
+          status.className = 'form-status is-error';
+          form.querySelector('input[name="phone"]')?.focus();
+          return;
+        }
         const payload = {
           name: String(fd.get('name') || '').trim().slice(0, 120),
           email: String(fd.get('email') || '').trim().slice(0, 160) || null,
-          phone: String(fd.get('phone') || '').trim().slice(0, 32),
+          phone: rawPhone,
           service: String(fd.get('service') || form.dataset.defaultService || '').trim().slice(0, 80),
           location: String(fd.get('location') || '').trim().slice(0, 120),
           message: String(fd.get('message') || '').trim().slice(0, 2000),
@@ -1519,7 +1527,7 @@
         });
       }
       const DEFAULT_NAV_SUBTITLES = {
-        home: 'VRYZONICS collective overview',
+        home: 'Varuna collective overview',
         hospitals: 'Accredited partner hospitals across India',
         doctors: 'Verified specialists & clinical credentials',
         specialities: 'Cardiology, Oncology, Ortho & 25+ departments',
@@ -1577,6 +1585,9 @@
     let hideTimer = 0;
     let isHovered = false;
 
+    const BOLT_SVG = '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M9.5 1L3 9.2h4.2L6.5 15 13 6.8H8.8L9.5 1z"/></svg>';
+    const CLOSE_SVG = '<svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+
     function syncRailModeUI() {
       const lockedClosed = mode === 'closed';
       rail.classList.toggle('is-locked-closed', lockedClosed);
@@ -1586,18 +1597,19 @@
       }
       if (toggleBtn) toggleBtn.setAttribute('aria-pressed', String(!lockedClosed));
       if (modeLabel) modeLabel.textContent = lockedClosed ? 'Closed' : 'Auto';
-      if (modeIcon) modeIcon.textContent = lockedClosed ? '✕' : '⚡';
+      if (modeIcon) modeIcon.innerHTML = lockedClosed ? CLOSE_SVG : BOLT_SVG;
     }
 
     function autoPeekOnScroll() {
-      if (mode !== 'auto' || window.innerWidth <= 960) return;
+      // Only auto-expand on ultra-wide viewports where side gutters exceed 220px so content is never overlapped.
+      if (mode !== 'auto' || window.innerWidth < 1640) return;
       rail.classList.add('is-open');
       window.clearTimeout(hideTimer);
       hideTimer = window.setTimeout(() => {
         if (!isHovered && mode === 'auto') {
           rail.classList.remove('is-open');
         }
-      }, 2200);
+      }, 1800);
     }
 
     rail.addEventListener('mouseenter', () => {
@@ -1802,6 +1814,16 @@
     });
   }
 
+  function initPhoneSanitizers() {
+    $$('input[type="tel"], input[name="phone"]').forEach(input => {
+      input.setAttribute('inputmode', 'tel');
+      input.addEventListener('input', () => {
+        const cleaned = input.value.replace(/[^0-9+\s\-()]/g, '').replace(/(?!^)\+/g, '');
+        if (cleaned !== input.value) input.value = cleaned;
+      });
+    });
+  }
+
   function boot() {
     initTheme();
     initNavigation();
@@ -1810,6 +1832,7 @@
     initScrollDecks();
     initMedicalCostPlanner();
     initCostComparison();
+    initPhoneSanitizers();
     initEnquiryForms();
     initPageAnalytics();
     initSideRailNav();

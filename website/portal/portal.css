@@ -1041,3 +1041,20 @@ button:disabled {
   border-color: var(--p-brand);
   background: var(--p-brand-tint);
 }
+
+
+/* Patch 11: Clear photo upload status feedback */
+.dir-upload-status.is-error {
+  color: #b83232;
+  font-weight: 700;
+}
+:root[data-theme="dark"] .dir-upload-status.is-error {
+  color: #fca5a5;
+}
+.dir-upload-status.is-success {
+  color: #1c6b43;
+  font-weight: 700;
+}
+:root[data-theme="dark"] .dir-upload-status.is-success {
+  color: #86efac;
+}
