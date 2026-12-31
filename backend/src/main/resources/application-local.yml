@@ -7,8 +7,7 @@ spring:
 app:
   jwt:
     secret: local-development-only-secret-change-before-deploy-2026-12
-  documents:
-    encryption-key: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+    access-minutes: 120
 management:
   endpoint:
     health:

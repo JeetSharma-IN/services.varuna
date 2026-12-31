@@ -7,26 +7,27 @@ spring:
     hibernate:
       ddl-auto: validate
   mail:
-    host: ${MAIL_HOST}
+    host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:587}
-    username: ${MAIL_USERNAME}
-    password: ${MAIL_PASSWORD}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
     properties:
-      mail.smtp.auth: true
-      mail.smtp.starttls.enable: true
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_SMTP_STARTTLS:false}
 app:
   cookie:
-    secure: true
-    same-site: None
+    secure: ${COOKIE_SECURE:true}
+    same-site: ${COOKIE_SAME_SITE:None}
   jwt:
     secret: ${JWT_SECRET}
+    access-minutes: ${JWT_ACCESS_MINUTES:120}
   auth:
-    require-email-verification: true
+    require-email-verification: ${REQUIRE_EMAIL_VERIFICATION:false}
     bootstrap-admin-email: ${BOOTSTRAP_ADMIN_EMAIL:}
     bootstrap-admin-password: ${BOOTSTRAP_ADMIN_PASSWORD:}
   mail:
-    enabled: ${MAIL_ENABLED:true}
-    from: ${MAIL_FROM}
+    enabled: ${MAIL_ENABLED:false}
+    from: ${MAIL_FROM:noreply@varuna.local}
     from-name: ${MAIL_FROM_NAME:Varuna Coordination Desk}
     reply-to: ${MAIL_REPLY_TO:}
     alert-to: ${MAIL_ALERT_TO:}

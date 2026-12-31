@@ -51,11 +51,11 @@ public class AdminDashboardController {
         m.put("pageViewsLast30Days", analytics.countByCreatedAtAfter(last30));
         m.put("uniqueVisitorsLast30Days", analytics.countUniqueVisitorsSince(last30));
         m.put("uniqueVisitorsAllTime", analytics.countUniqueVisitorsAllTime());
-        m.put("serviceBreakdown", requests.countByServiceType().stream()
-                .map(r -> Map.<String, Object>of("serviceType", r[0].toString(), "count", ((Number) r[1]).longValue()))
+        m.put("serviceBreakdown", requests.countByServiceTypeGrouped().stream()
+                .map(r -> Map.<String, Object>of("serviceType", String.valueOf(r[0]), "count", ((Number) r[1]).longValue()))
                 .toList());
         m.put("statusBreakdown", requests.countByStatusGrouped().stream()
-                .map(r -> Map.<String, Object>of("status", r[0].toString(), "count", ((Number) r[1]).longValue()))
+                .map(r -> Map.<String, Object>of("status", String.valueOf(r[0]), "count", ((Number) r[1]).longValue()))
                 .toList());
         m.put("recentRequests", requests.findAllByOrderByCreatedAtDesc(PageRequest.of(0, 10)).stream()
                 .map(RequestDtos.RequestView::from).toList());

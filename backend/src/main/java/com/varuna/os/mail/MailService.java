@@ -53,7 +53,8 @@ public class MailService {
 
     /** Sends from the configured Varuna mailbox; it never impersonates the customer. */
     public void sendGeneric(String recipient, String subject, String body) {
-        if (!props.getMail().isEnabled() || props.getMail().getFrom().isBlank()) {
+        String from = props.getMail().getFrom();
+        if (!props.getMail().isEnabled() || from == null || from.isBlank()) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
                     "Email delivery is not configured. Add the Varuna mailbox SMTP settings first.");
         }
@@ -62,12 +63,13 @@ public class MailService {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "SMTP mail service is unavailable.");
         }
         SimpleMailMessage msg = new SimpleMailMessage();
-        msg.setFrom(props.getMail().getFrom());
+        msg.setFrom(from.trim());
         msg.setTo(recipient);
         msg.setSubject(subject);
         msg.setText(body + "\n\n—\nVaruna Coordination Desk\n+91 93355 66600\n"
                 + "5, Tulsiani Plaza, M.G. Marg, Civil Lines, Prayagraj – 211001, India");
-        if (!props.getMail().getReplyTo().isBlank()) msg.setReplyTo(props.getMail().getReplyTo());
+        String replyTo = props.getMail().getReplyTo();
+        if (replyTo != null && !replyTo.isBlank()) msg.setReplyTo(replyTo.trim());
         sender.send(msg);
     }
 

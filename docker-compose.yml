@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:18.7-alpine
+    image: postgres:18-alpine
     container_name: varuna-os-db
     restart: unless-stopped
     environment:
@@ -10,7 +10,7 @@ services:
     volumes:
       - varuna_pgdata:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-varuna} -d ${POSTGRES_DB:-varuna_os}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-varuna} -d ${POSTGRES_DB:-varuna_os} -h 127.0.0.1"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -29,9 +29,9 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-varuna_local_only}
       PORT: 8080
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:5500}
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5500,http://127.0.0.1:5500,http://localhost:5501,http://127.0.0.1:5501,http://localhost:8080,http://127.0.0.1:8080}
-      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
-      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5500,http://127.0.0.1:5500,http://localhost:5501,http://127.0.0.1:5501,http://localhost:8080,http://127.0.0.1:8080,http://localhost:3000,http://127.0.0.1:3000}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-admin@varuna.local}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-VarunaAdmin2026!}
       BOOTSTRAP_ADMIN_NAME: ${BOOTSTRAP_ADMIN_NAME:-Varuna Administrator}
       DOCUMENT_STORAGE_PATH: /varuna-private-documents
       MAIL_ENABLED: "false"
@@ -41,6 +41,17 @@ services:
       - "127.0.0.1:8080:8080"
     volumes:
       - varuna_documents:/varuna-private-documents
+
+  web:
+    image: nginx:alpine
+    container_name: varuna-os-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:${WEB_PORT:-5500}:80"
+    volumes:
+      - ./website:/usr/share/nginx/html:ro
 
 volumes:
   varuna_pgdata:
