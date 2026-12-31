@@ -411,7 +411,7 @@
     const v = String(val || '').trim();
     if (!v) return !required;
     const digits = v.replace(/[^0-9]/g, '');
-    return digits.length >= 7 && digits.length <= 15 && /^\+?[0-9][0-9\s\-()]{5,34}$/.test(v);
+    return digits.length >= 7 && digits.length <= 15 && /^\+?[0-9(][0-9\s\-()]{5,34}$/.test(v);
   }
 
   function initPortalPhoneGuards() {

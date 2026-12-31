@@ -214,8 +214,8 @@
     window.addEventListener('resize', updateScrollUI, { passive: true });
     updateScrollUI();
 
-    // All in-page anchor links route through GSAP ScrollToPlugin (never browser smooth scroll)
-    $$('a[href^="#"]').forEach(anchor => {
+    // All in-page anchor links route through GSAP ScrollToPlugin (side-rail links handled by initSideRailNav)
+    $$('a[href^="#"]:not(.side-rail-link)').forEach(anchor => {
       anchor.addEventListener('click', event => {
         const id = anchor.getAttribute('href');
         if (!id || id === '#') return;
@@ -1567,98 +1567,75 @@
 
   function initSideRailNav() {
     const rail = $('[data-side-rail]');
-    if (!rail) return;
+    const triggerBtn = $('[data-side-rail-mobile]');
+    if (!rail || !triggerBtn) return;
+
     const links = $$('.side-rail-link', rail);
     const hashLinks = links.filter(a => (a.getAttribute('href') || '').startsWith('#'));
-    const toggleBtn = $('[data-side-rail-toggle]', rail);
-    const modeLabel = $('[data-rail-mode-label]', rail);
-    const modeIcon = $('[data-rail-icon]', rail);
-    const mobileBtn = $('[data-side-rail-mobile]');
+    const closeBtn = $('[data-side-rail-toggle]', rail);
 
-    const RAIL_KEY = 'varuna-rail-mode';
-    let mode = 'auto';
-    try {
-      const saved = localStorage.getItem(RAIL_KEY);
-      if (saved === 'closed' || saved === 'auto') mode = saved;
-    } catch {}
-
-    let hideTimer = 0;
-    let isHovered = false;
-
-    const BOLT_SVG = '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M9.5 1L3 9.2h4.2L6.5 15 13 6.8H8.8L9.5 1z"/></svg>';
+    const MENU_SVG = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.2h11M2.5 8h8.5M2.5 11.8h11"/></svg>';
+    const CARET_SVG = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg>';
     const CLOSE_SVG = '<svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
 
-    function syncRailModeUI() {
-      const lockedClosed = mode === 'closed';
-      rail.classList.toggle('is-locked-closed', lockedClosed);
-      if (lockedClosed) {
-        rail.classList.remove('is-open');
-        window.clearTimeout(hideTimer);
-      }
-      if (toggleBtn) toggleBtn.setAttribute('aria-pressed', String(!lockedClosed));
-      if (modeLabel) modeLabel.textContent = lockedClosed ? 'Closed' : 'Auto';
-      if (modeIcon) modeIcon.innerHTML = lockedClosed ? CLOSE_SVG : BOLT_SVG;
+    // Upgrade trigger pill with crisp aligned SVG icons + live section label
+    const triggerIcon = document.createElement('span');
+    triggerIcon.className = 'side-rail-trigger-icon';
+    triggerIcon.innerHTML = MENU_SVG;
+
+    const triggerLabel = document.createElement('span');
+    triggerLabel.className = 'side-rail-trigger-label';
+    triggerLabel.textContent = 'On this page';
+
+    const triggerCaret = document.createElement('span');
+    triggerCaret.className = 'side-rail-trigger-caret';
+    triggerCaret.innerHTML = CARET_SVG;
+
+    triggerBtn.replaceChildren(triggerIcon, triggerLabel, triggerCaret);
+    triggerBtn.setAttribute('aria-label', 'Toggle on-this-page navigation menu');
+
+    if (closeBtn) {
+      closeBtn.setAttribute('aria-label', 'Close on-this-page menu');
+      closeBtn.setAttribute('title', 'Close menu');
+      const iconHost = $('[data-rail-icon]', closeBtn);
+      if (iconHost) iconHost.innerHTML = CLOSE_SVG;
     }
 
-    function autoPeekOnScroll() {
-      // Only auto-expand on ultra-wide viewports where side gutters exceed 220px so content is never overlapped.
-      if (mode !== 'auto' || window.innerWidth < 1640) return;
-      rail.classList.add('is-open');
-      window.clearTimeout(hideTimer);
-      hideTimer = window.setTimeout(() => {
-        if (!isHovered && mode === 'auto') {
-          rail.classList.remove('is-open');
-        }
-      }, 1800);
+    function setOpen(open) {
+      rail.classList.toggle('is-open', open);
+      triggerBtn.setAttribute('aria-expanded', String(open));
     }
 
-    rail.addEventListener('mouseenter', () => {
-      isHovered = true;
-      window.clearTimeout(hideTimer);
-    });
-
-    rail.addEventListener('mouseleave', () => {
-      isHovered = false;
-      if (mode === 'auto' && rail.classList.contains('is-open')) {
-        window.clearTimeout(hideTimer);
-        hideTimer = window.setTimeout(() => {
-          if (!isHovered) rail.classList.remove('is-open');
-        }, 900);
-      }
-    });
-
-    toggleBtn?.addEventListener('click', ev => {
+    triggerBtn.addEventListener('click', ev => {
       ev.stopPropagation();
-      mode = mode === 'auto' ? 'closed' : 'auto';
-      try { localStorage.setItem(RAIL_KEY, mode); } catch {}
-      syncRailModeUI();
-      if (mode === 'auto') autoPeekOnScroll();
+      setOpen(!rail.classList.contains('is-open'));
     });
 
-    // Clicking anywhere on the rail while Closed switches it back to Auto and opens immediately
-    rail.addEventListener('click', ev => {
-      if (mode === 'closed' && !ev.target.closest('[data-side-rail-toggle]')) {
-        mode = 'auto';
-        try { localStorage.setItem(RAIL_KEY, mode); } catch {}
-        syncRailModeUI();
-        autoPeekOnScroll();
-      }
-    });
-
-    syncRailModeUI();
-
-    // Mobile drawer toggle
-    mobileBtn?.addEventListener('click', () => {
-      const open = rail.classList.toggle('is-mobile-open');
-      mobileBtn.setAttribute('aria-expanded', String(open));
+    closeBtn?.addEventListener('click', ev => {
+      ev.stopPropagation();
+      setOpen(false);
+      triggerBtn.focus();
     });
 
     document.addEventListener('click', ev => {
-      if (rail.classList.contains('is-mobile-open') && !rail.contains(ev.target) && !mobileBtn?.contains(ev.target)) {
-        rail.classList.remove('is-mobile-open');
-        mobileBtn?.setAttribute('aria-expanded', 'false');
+      if (rail.classList.contains('is-open') && !rail.contains(ev.target) && !triggerBtn.contains(ev.target)) {
+        setOpen(false);
       }
     });
+
+    window.addEventListener('keydown', ev => {
+      if (ev.key === 'Escape' && rail.classList.contains('is-open')) {
+        setOpen(false);
+        triggerBtn.focus();
+      }
+    });
+
+    function setActiveLink(activeLink) {
+      if (!activeLink) return;
+      links.forEach(l => l.classList.toggle('is-active', l === activeLink));
+      const text = ($('.side-rail-text', activeLink)?.textContent || activeLink.getAttribute('title') || '').trim();
+      triggerLabel.textContent = text ? `On this page · ${text}` : 'On this page';
+    }
 
     // Smooth jump + optional Care Explorer tab activation (Hospitals / Doctors / Specialities / Cost Guide)
     hashLinks.forEach(link => {
@@ -1673,16 +1650,22 @@
           $(`[data-care-tab="${tabName}"]`)?.click();
         }
 
-        links.forEach(l => l.classList.toggle('is-active', l === link));
-        rail.classList.remove('is-mobile-open');
-        mobileBtn?.setAttribute('aria-expanded', 'false');
+        setActiveLink(link);
+        setOpen(false);
 
-        const top = target.getBoundingClientRect().top + window.scrollY - 104;
-        smoothScrollToY(Math.max(0, Math.round(top)), 0.65);
+        window.requestAnimationFrame(() => {
+          const top = target.getBoundingClientRect().top + window.scrollY - 104;
+          smoothScrollToY(Math.max(0, Math.round(top)), 0.65);
+        });
       });
     });
 
-    // Live scroll-spy highlighting + auto-peek as user scrolls
+    // External page links inside the menu close it cleanly before navigation
+    links.filter(a => !(a.getAttribute('href') || '').startsWith('#')).forEach(link => {
+      link.addEventListener('click', () => setOpen(false));
+    });
+
+    // Accurate document-relative scroll-spy using getBoundingClientRect()
     const uniqueTargets = [];
     const seen = new Set();
     hashLinks.forEach(link => {
@@ -1697,39 +1680,41 @@
 
     function syncActiveByScroll() {
       if (!uniqueTargets.length) return;
-      const probe = window.scrollY + 190;
+      const scrollY = window.scrollY || window.pageYOffset;
+      const probe = scrollY + 190;
       let activeId = uniqueTargets[0].id;
       for (const item of uniqueTargets) {
-        if (item.el.offsetTop <= probe) activeId = item.id;
+        const docTop = item.el.getBoundingClientRect().top + scrollY;
+        if (docTop <= probe) activeId = item.id;
       }
       if (activeId === 'care-directory') {
         const activeTab = $('[data-care-tab][aria-selected="true"]')?.dataset.careTab;
         const tabPill = activeTab ? hashLinks.find(l => l.dataset.jumpTab === activeTab) : null;
         if (tabPill) {
-          links.forEach(l => l.classList.toggle('is-active', l === tabPill));
+          setActiveLink(tabPill);
           return;
         }
       }
       const match = hashLinks.find(l => l.getAttribute('href') === `#${activeId}`);
-      if (match) {
-        links.forEach(l => l.classList.toggle('is-active', l === match));
-      }
+      if (match) setActiveLink(match);
     }
 
+    // Keep active label synced when user clicks Care Explorer tabs directly
+    $$('[data-care-tab]').forEach(tabBtn => {
+      tabBtn.addEventListener('click', () => window.requestAnimationFrame(syncActiveByScroll));
+    });
+
     let rafId = 0;
-    let initialScrolled = false;
     window.addEventListener('scroll', () => {
-      if (!initialScrolled && window.scrollY > 12) initialScrolled = true;
-      if (initialScrolled) autoPeekOnScroll();
       if (rafId) return;
       rafId = window.requestAnimationFrame(() => {
         rafId = 0;
         syncActiveByScroll();
       });
     }, { passive: true });
+    window.addEventListener('resize', syncActiveByScroll, { passive: true });
     syncActiveByScroll();
   }
-
   function initYatraCircuitButtons() {
     $$('[data-yatra-select]').forEach(btn => {
       btn.addEventListener('click', () => {

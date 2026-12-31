@@ -12,11 +12,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@500;600;700;800&amp;family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../styles.css?v=11.0" />
-  <link rel="stylesheet" href="portal.css?v=11.0" />
+  <link rel="stylesheet" href="../styles.css?v=12.0" />
+  <link rel="stylesheet" href="portal.css?v=12.0" />
   <script src="../assets/js/theme-init.js"></script>
   <script src="../api-config.js"></script>
-  <script defer src="portal.js?v=11.0"></script>
+  <script defer src="portal.js?v=12.0"></script>
 </head>
 <body class="portal-body" data-portal="admin">
   <header class="portal-top">
@@ -160,7 +160,7 @@
             <div class="field" data-kind="hospital"><label for="dirBeds">Bed capacity</label><input id="dirBeds" name="bedCount" type="number" min="1" max="20000" placeholder="e.g. 100" /></div>
             <div class="field" data-kind="hospital"><label for="dirAccr">Accreditation</label><input id="dirAccr" name="accreditation" maxlength="300" placeholder="e.g. NABH, NABL, JCI" /></div>
             <div class="field" data-kind="hospital"><label for="dirSpecsSummary">Key specialities (comma-separated)</label><input id="dirSpecsSummary" name="specialitiesSummary" maxlength="500" placeholder="e.g. Cardiology, Orthopaedics, Oncology" /></div>
-            <div class="field" data-kind="hospital"><label for="dirPhone">Public desk phone (optional)</label><input id="dirPhone" name="phone" type="tel" inputmode="tel" pattern="\+?[0-9][0-9\s\-()]{5,34}" title="Digits only (optional +, spaces, hyphens)" maxlength="40" placeholder="e.g. +91 93355 66600" /></div>
+            <div class="field" data-kind="hospital"><label for="dirPhone">Public desk phone (optional)</label><input id="dirPhone" name="phone" type="tel" inputmode="tel" pattern="\+?[0-9(][0-9\s\-()]{5,34}" title="Digits only (optional +, spaces, hyphens)" maxlength="40" placeholder="e.g. +91 93355 66600" /></div>
             <div class="field" data-kind="hospital"><label for="dirWebUrl">Official website URL (optional, HTTPS)</label><input id="dirWebUrl" name="websiteUrl" type="url" maxlength="500" placeholder="https://..." /></div>
             <div class="field" data-kind="hospital"><label for="dirPubEmail">Public email (optional)</label><input id="dirPubEmail" name="publicContactEmail" type="email" maxlength="160" /></div>
             <div class="field" data-kind="hospital"><label><input type="checkbox" name="internationalPatientDesk" checked /> International patient desk available</label></div>
@@ -251,7 +251,7 @@
                   <option value="ADMIN">Administrator</option>
                 </select>
               </div>
-              <div class="field"><label for="nuPhone">Phone / WhatsApp</label><input id="nuPhone" name="phone" type="tel" inputmode="tel" pattern="\+?[0-9][0-9\s\-()]{5,30}" title="Digits only (optional +, spaces, hyphens)" maxlength="32" placeholder="+91 98765 43210" /></div>
+              <div class="field"><label for="nuPhone">Phone / WhatsApp</label><input id="nuPhone" name="phone" type="tel" inputmode="tel" pattern="\+?[0-9(][0-9\s\-()]{5,30}" title="Digits only (optional +, spaces, hyphens)" maxlength="32" placeholder="+91 98765 43210" /></div>
               <div class="field"><label for="nuDob">Date of birth</label><input id="nuDob" name="dateOfBirth" type="date" /></div>
               <div class="field"><label for="nuCity">City</label><input id="nuCity" name="city" maxlength="100" /></div>
               <div class="field"><label for="nuCountry">Country</label><input id="nuCountry" name="country" maxlength="100" /></div>
