@@ -90,10 +90,13 @@ public class BackupService {
         String webhook = props.getBackup().getWebhookToken();
         boolean webhookReady = webhook != null && webhook.trim().length() >= 32;
 
+        List<Map<String, Object>> missingMedia = findMissingMediaReferences();
+
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("format", BACKUP_FORMAT);
         out.put("counts", counts);
         out.put("mediaTotalBytes", totalMediaBytes == null ? 0L : totalMediaBytes);
+        out.put("missingMedia", missingMedia);
         out.put("lastBackupAt", lastBackupAt);
         out.put("lastRestoreAt", lastRestoreAt);
         out.put("scheduledWebhookConfigured", webhookReady);
@@ -104,6 +107,37 @@ public class BackupService {
 
     public String nextArchiveFilename() {
         return "varuna-full-backup-" + FILE_TS.format(Instant.now()) + ".zip";
+    }
+
+    private List<Map<String, Object>> findMissingMediaReferences() {
+        Set<String> stored = new HashSet<>(jdbc.queryForList("SELECT filename FROM media_assets", String.class));
+        List<Map<String, Object>> missing = new ArrayList<>();
+        String prefix = "/api/v1/public/media/";
+
+        jdbc.query("SELECT name, image_url FROM hospitals WHERE image_url LIKE '/api/v1/public/media/%'", rs -> {
+            String url = rs.getString("image_url");
+            String fn = url.substring(prefix.length());
+            if (!stored.contains(fn)) {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("type", "Hospital");
+                m.put("name", rs.getString("name"));
+                m.put("filename", fn);
+                missing.add(m);
+            }
+        });
+
+        jdbc.query("SELECT full_name, image_url FROM doctors WHERE image_url LIKE '/api/v1/public/media/%'", rs -> {
+            String url = rs.getString("image_url");
+            String fn = url.substring(prefix.length());
+            if (!stored.contains(fn)) {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("type", "Doctor");
+                m.put("name", rs.getString("full_name"));
+                m.put("filename", fn);
+                missing.add(m);
+            }
+        });
+        return missing;
     }
 
     /**
