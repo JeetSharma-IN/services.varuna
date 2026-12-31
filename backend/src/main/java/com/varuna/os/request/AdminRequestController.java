@@ -36,7 +36,7 @@ public class AdminRequestController {
         return service.allAdminRequests(page, size);
     }
 
-    @GetMapping(value = "/export.csv", produces = "text/csv;charset=UTF-8")
+    @GetMapping("/export.csv")
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER','STAFF','MEDICAL_COORDINATOR')")
     public ResponseEntity<byte[]> exportCsv() {
         byte[] bytes = service.exportCsv().getBytes(StandardCharsets.UTF_8);

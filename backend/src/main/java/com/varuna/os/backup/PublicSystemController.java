@@ -40,7 +40,7 @@ public class PublicSystemController {
      * Optional automated streaming backup endpoint for private off-site schedulers.
      * Disabled unless BACKUP_WEBHOOK_TOKEN (>= 32 chars) is explicitly configured in server environment.
      */
-    @GetMapping(value = "/backup/scheduled", produces = "application/zip")
+    @GetMapping("/backup/scheduled")
     public void scheduledBackup(
             @RequestHeader(name = "X-Backup-Token", required = false) String providedToken,
             HttpServletRequest http,

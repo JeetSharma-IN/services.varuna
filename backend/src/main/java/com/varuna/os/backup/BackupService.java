@@ -220,7 +220,8 @@ public class BackupService {
                 + "NEVER upload this file to a public GitHub repository.\n";
 
         AtomicInteger writtenMedia = new AtomicInteger(0);
-        try (ZipOutputStream zos = new ZipOutputStream(targetOut, StandardCharsets.UTF_8)) {
+        try {
+            ZipOutputStream zos = new ZipOutputStream(targetOut, StandardCharsets.UTF_8);
             writeZipEntry(zos, "manifest.json", manifestBytes);
             writeZipEntry(zos, "database.json", databaseBytes);
             writeZipEntry(zos, "README-RESTORE.txt", readmeText.getBytes(StandardCharsets.UTF_8));
@@ -238,17 +239,22 @@ public class BackupService {
                     }
                 }
             });
+            // Finish ZIP central directory and flush without closing the servlet OutputStream
             zos.finish();
             zos.flush();
         } catch (IOException ex) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not stream backup archive.");
         }
 
-        audit.record(actorId,
-                scheduled ? "SYSTEM_BACKUP_SCHEDULED" : "SYSTEM_BACKUP_DOWNLOADED",
-                "SYSTEM", archiveName, ip,
-                "Exported " + serviceRequests.size() + " leads, " + hospitals.size() + " hospitals, "
-                        + doctors.size() + " doctors, " + writtenMedia.get() + " photos");
+        try {
+            audit.record(actorId,
+                    scheduled ? "SYSTEM_BACKUP_SCHEDULED" : "SYSTEM_BACKUP_DOWNLOADED",
+                    "SYSTEM", archiveName, ip,
+                    "Exported " + serviceRequests.size() + " leads, " + hospitals.size() + " hospitals, "
+                            + doctors.size() + " doctors, " + writtenMedia.get() + " photos");
+        } catch (Exception auditEx) {
+            log.warn("Backup streamed successfully, but audit log write failed: {}", auditEx.getMessage());
+        }
     }
 
     /**

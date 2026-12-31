@@ -35,7 +35,7 @@ public class AdminBackupController {
         return backupService.status();
     }
 
-    @GetMapping(value = "/download", produces = "application/zip")
+    @GetMapping("/download")
     public void download(@AuthenticationPrincipal Jwt jwt,
                          HttpServletRequest http,
                          HttpServletResponse response) throws IOException {
