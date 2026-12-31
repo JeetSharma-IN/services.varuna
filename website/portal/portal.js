@@ -196,30 +196,43 @@
   function setupAuthPages() {
     const login = $('#loginForm');
     if (login) {
+      const redirectMsg = new URLSearchParams(location.search).get('msg');
+      if (redirectMsg) showFormResult('formStatus', redirectMsg, false);
       login.addEventListener('submit', async e => {
         e.preventDefault();
         const f = new FormData(login);
         const btn = $('button[type="submit"]', login);
+        const originalText = btn.textContent;
         btn.disabled = true;
+        btn.textContent = 'Signing in…';
+        showFormResult('formStatus', 'Connecting to Varuna API…', '');
         try {
           requireApi();
           const res = await fetch(`${API}/api/v1/auth/login`, {
             method: 'POST',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({ email: f.get('email'), password: f.get('password') })
+            body: JSON.stringify({ email: String(f.get('email') || '').trim(), password: f.get('password') })
           });
           const data = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error(data.message || 'Sign in failed.');
+          if (!res.ok) throw new Error(data.message || `Sign in failed (${res.status}).`);
           saveAuth(data, res);
           const next = new URLSearchParams(location.search).get('next');
           const roles = data.user?.roles || [];
           const isStaff = roles.some(r => ['ADMIN', 'MANAGER', 'STAFF', 'MEDICAL_COORDINATOR'].includes(r));
-          location.href = next || (isStaff ? 'admin.html' : 'dashboard.html');
+          if (!isStaff) {
+            signOutLocal();
+            throw new Error('This portal is for authorised Varuna staff accounts only.');
+          }
+          location.href = next || 'admin.html';
         } catch (err) {
-          showFormResult('formStatus', err.message, false);
+          const msg = err instanceof TypeError
+            ? `Cannot reach the backend API (${API}). If running on Render free tier, wait 30–60s for wake-up and retry; if running locally, verify Docker is running on port 8080.`
+            : err.message;
+          showFormResult('formStatus', msg, false);
         } finally {
           btn.disabled = false;
+          btn.textContent = originalText;
         }
       });
     }
@@ -2021,11 +2034,15 @@ Varuna Coordination Desk`
       if (level < ROLE_LEVEL.ADMIN) {
         currentSettingsTab = 'pages';
       }
-      await Promise.all([loadAdminOverview(), refreshUserLookup()]);
+      try {
+        await Promise.all([loadAdminOverview(), refreshUserLookup()]);
+      } catch (loadErr) {
+        console.error('Admin overview load error:', loadErr);
+        showToast(loadErr.message || 'Could not load dashboard metrics. Click Refresh to retry.', true);
+      }
     } catch (e) {
-      alert(e.message);
       signOutLocal();
-      location.href = 'login.html';
+      location.href = `login.html?msg=${encodeURIComponent(e.message || 'Please sign in again.')}`;
     }
   }
 

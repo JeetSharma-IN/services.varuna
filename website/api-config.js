@@ -1,5 +1,6 @@
 // Automatically matches localhost or 127.0.0.1 in local development so SameSite=Lax
-// refresh/CSRF cookies remain same-site across Live Server (:5500) and Spring Boot (:8080).
+// refresh/CSRF cookies remain same-site across local web (:5500) and Spring Boot (:8080).
+// In production (GitHub Pages), points to the live Render backend API.
 (function () {
   if (window.VARUNA_CONFIG && window.VARUNA_CONFIG.apiBase) return;
   var host = window.location.hostname;

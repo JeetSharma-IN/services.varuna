@@ -3713,20 +3713,20 @@ body.has-scroll-decks [data-scroll-deck] .showcase-visual {
 
 .side-rail-nav {
   position: fixed;
-  right: 12px;
+  right: 18px;
   top: 50%;
   transform: translateY(-50%);
   z-index: 860;
-  width: 38px;
-  padding: 10px 6px;
-  border-radius: 20px;
+  width: 44px;
+  padding: 12px 7px;
+  border-radius: 22px;
   border: 1px solid rgba(227, 200, 152, 0.24);
   background: rgba(18, 13, 13, 0.9);
   color: #f8f5ef;
   -webkit-backdrop-filter: blur(22px) saturate(150%);
   backdrop-filter: blur(22px) saturate(150%);
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transition: width 0.26s var(--ease), padding 0.26s var(--ease), opacity 0.22s ease, box-shadow 0.24s ease;
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: width 0.28s var(--ease), padding 0.28s var(--ease), opacity 0.22s ease, box-shadow 0.24s ease;
   overflow: hidden;
 }
 
@@ -3734,14 +3734,13 @@ body.has-scroll-decks [data-scroll-deck] .showcase-visual {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0;
-  padding: 2px 0 9px;
-  margin-bottom: 5px;
+  gap: 8px;
+  padding: 2px 0 10px;
+  margin-bottom: 6px;
   border-bottom: 1px solid rgba(244, 238, 228, 0.14);
 }
 
 .side-rail-title {
-  display: none;
   font-family: var(--font-heading);
   font-size: 10.5px;
   font-weight: 800;
@@ -3750,27 +3749,27 @@ body.has-scroll-decks [data-scroll-deck] .showcase-visual {
   color: var(--gold-soft);
   white-space: nowrap;
   opacity: 0;
+  width: 0;
   overflow: hidden;
   pointer-events: none;
-  transition: opacity 0.18s ease;
+  transition: opacity 0.2s ease;
 }
 
 .side-rail-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0;
-  width: 24px;
+  gap: 4px;
+  min-width: 28px;
   height: 24px;
-  padding: 0;
+  padding: 0 7px;
   border: 1px solid rgba(227, 200, 152, 0.34);
   border-radius: 999px;
   background: rgba(227, 200, 152, 0.12);
   color: var(--gold-soft);
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
-  line-height: 1;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
@@ -3797,7 +3796,7 @@ body.has-scroll-decks [data-scroll-deck] .showcase-visual {
 .side-rail-list {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .side-rail-link {
@@ -3805,15 +3804,15 @@ body.has-scroll-decks [data-scroll-deck] .showcase-visual {
   align-items: center;
   justify-content: center;
   gap: 0;
-  padding: 8px 0;
-  border-radius: 12px;
+  padding: 9px 0;
+  border-radius: 13px;
   color: rgba(245, 241, 234, 0.78);
   font-family: var(--font-heading);
   font-size: 13.5px;
   font-weight: 600;
   line-height: 1.35;
   white-space: nowrap;
-  transition: background-color 0.2s ease, color 0.2s ease, padding 0.22s var(--ease);
+  transition: background-color 0.2s ease, color 0.2s ease, padding 0.24s var(--ease);
 }
 
 .side-rail-link:hover {
@@ -3822,11 +3821,11 @@ body.has-scroll-decks [data-scroll-deck] .showcase-visual {
 }
 
 .side-rail-dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 999px;
-  background: rgba(245, 241, 234, 0.42);
-  flex: 0 0 6px;
+  background: rgba(245, 241, 234, 0.4);
+  flex: 0 0 7px;
   transition: height 0.24s var(--ease), background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -3836,7 +3835,7 @@ body.has-scroll-decks [data-scroll-deck] .showcase-visual {
   overflow: hidden;
   text-overflow: ellipsis;
   pointer-events: none;
-  transition: opacity 0.18s ease;
+  transition: opacity 0.2s ease;
 }
 
 .side-rail-link.is-active {
@@ -3846,48 +3845,47 @@ body.has-scroll-decks [data-scroll-deck] .showcase-visual {
 }
 
 .side-rail-link.is-active .side-rail-dot {
-  height: 16px;
+  height: 18px;
   background: var(--gold-soft);
-  box-shadow: 0 0 10px rgba(227, 200, 152, 0.65);
+  box-shadow: 0 0 12px rgba(227, 200, 152, 0.65);
 }
 
-/* Open state ONLY via JS .is-open (auto-peek on scroll or pointer hover) — NO sticky :focus-within trap! */
-.side-rail-nav.is-open {
+/* Open state: triggered automatically while scrolling in Auto mode, or when hovered (unless locked Closed) */
+.side-rail-nav.is-open,
+.side-rail-nav:not(.is-locked-closed):hover,
+.side-rail-nav:not(.is-locked-closed):focus-within {
   width: 214px;
   padding: 13px 12px;
   box-shadow: 0 26px 64px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(227, 200, 152, 0.16);
 }
 
-.side-rail-nav.is-open .side-rail-head {
+.side-rail-nav.is-open .side-rail-head,
+.side-rail-nav:not(.is-locked-closed):hover .side-rail-head,
+.side-rail-nav:not(.is-locked-closed):focus-within .side-rail-head {
   justify-content: space-between;
-  gap: 8px;
   padding: 2px 4px 10px;
 }
 
-.side-rail-nav.is-open .side-rail-title {
-  display: block;
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.side-rail-nav.is-open .side-rail-text {
+.side-rail-nav.is-open .side-rail-title,
+.side-rail-nav:not(.is-locked-closed):hover .side-rail-title,
+.side-rail-nav:not(.is-locked-closed):focus-within .side-rail-title,
+.side-rail-nav.is-open .side-rail-text,
+.side-rail-nav:not(.is-locked-closed):hover .side-rail-text,
+.side-rail-nav:not(.is-locked-closed):focus-within .side-rail-text {
   opacity: 1;
   width: auto;
   pointer-events: auto;
 }
 
-.side-rail-nav.is-open .side-rail-toggle {
-  width: auto;
-  padding: 0 8px;
-  gap: 4px;
-  font-size: 10px;
-}
-
-.side-rail-nav.is-open .side-rail-toggle-text {
+.side-rail-nav.is-open .side-rail-toggle-text,
+.side-rail-nav:not(.is-locked-closed):hover .side-rail-toggle-text,
+.side-rail-nav:not(.is-locked-closed):focus-within .side-rail-toggle-text {
   display: inline;
 }
 
-.side-rail-nav.is-open .side-rail-link {
+.side-rail-nav.is-open .side-rail-link,
+.side-rail-nav:not(.is-locked-closed):hover .side-rail-link,
+.side-rail-nav:not(.is-locked-closed):focus-within .side-rail-link {
   justify-content: flex-start;
   padding: 9px 11px;
   gap: 11px;
@@ -3943,16 +3941,10 @@ body.has-scroll-decks [data-scroll-deck] .showcase-visual {
 
   .side-rail-nav .side-rail-head {
     justify-content: space-between !important;
-    gap: 8px !important;
     padding: 2px 4px 10px !important;
   }
 
-  .side-rail-nav .side-rail-title {
-    display: block !important;
-    opacity: 1 !important;
-    pointer-events: auto !important;
-  }
-
+  .side-rail-nav .side-rail-title,
   .side-rail-nav .side-rail-text {
     opacity: 1 !important;
     width: auto !important;

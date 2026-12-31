@@ -73,7 +73,7 @@
         return docEl.dataset.theme;
       }
       try {
-        const stored = localStorage.getItem('vryzonics-theme');
+        const stored = localStorage.getItem('varuna-theme') || localStorage.getItem('vryzonics-theme');
         if (stored === 'dark' || stored === 'light') return stored;
       } catch { /* Storage unavailable */ }
       return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -98,7 +98,7 @@
       if (label) label.textContent = isDark ? 'DARK' : 'LIGHT';
 
       try {
-        localStorage.setItem('vryzonics-theme', isDark ? 'dark' : 'light');
+        localStorage.setItem('varuna-theme', isDark ? 'dark' : 'light');
       } catch { /* Ignore storage errors in private mode */ }
     }
 
@@ -1576,26 +1576,14 @@
 
     let hideTimer = 0;
     let isHovered = false;
-    let suppressAutoPeekUntil = 0;
-
-    function collapseNow() {
-      window.clearTimeout(hideTimer);
-      rail.classList.remove('is-open');
-    }
-
-    function scheduleCollapse(delayMs = 1100) {
-      window.clearTimeout(hideTimer);
-      hideTimer = window.setTimeout(() => {
-        if (!isHovered) {
-          rail.classList.remove('is-open');
-        }
-      }, delayMs);
-    }
 
     function syncRailModeUI() {
       const lockedClosed = mode === 'closed';
       rail.classList.toggle('is-locked-closed', lockedClosed);
-      if (lockedClosed) collapseNow();
+      if (lockedClosed) {
+        rail.classList.remove('is-open');
+        window.clearTimeout(hideTimer);
+      }
       if (toggleBtn) toggleBtn.setAttribute('aria-pressed', String(!lockedClosed));
       if (modeLabel) modeLabel.textContent = lockedClosed ? 'Closed' : 'Auto';
       if (modeIcon) modeIcon.textContent = lockedClosed ? '✕' : '⚡';
@@ -1603,57 +1591,45 @@
 
     function autoPeekOnScroll() {
       if (mode !== 'auto' || window.innerWidth <= 960) return;
-      if (Date.now() < suppressAutoPeekUntil) return;
       rail.classList.add('is-open');
-      scheduleCollapse(1100);
+      window.clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(() => {
+        if (!isHovered && mode === 'auto') {
+          rail.classList.remove('is-open');
+        }
+      }, 2200);
     }
 
-    rail.addEventListener('pointerenter', () => {
-      if (window.innerWidth <= 960 || mode === 'closed') return;
+    rail.addEventListener('mouseenter', () => {
       isHovered = true;
       window.clearTimeout(hideTimer);
-      rail.classList.add('is-open');
     });
 
-    rail.addEventListener('pointerleave', () => {
+    rail.addEventListener('mouseleave', () => {
       isHovered = false;
-      scheduleCollapse(260);
+      if (mode === 'auto' && rail.classList.contains('is-open')) {
+        window.clearTimeout(hideTimer);
+        hideTimer = window.setTimeout(() => {
+          if (!isHovered) rail.classList.remove('is-open');
+        }, 900);
+      }
     });
 
     toggleBtn?.addEventListener('click', ev => {
       ev.stopPropagation();
-      toggleBtn.blur();
       mode = mode === 'auto' ? 'closed' : 'auto';
       try { localStorage.setItem(RAIL_KEY, mode); } catch {}
-      isHovered = false;
       syncRailModeUI();
-      if (mode === 'auto') {
-        rail.classList.add('is-open');
-        scheduleCollapse(1400);
-      }
+      if (mode === 'auto') autoPeekOnScroll();
     });
 
-    // Clicking the slim rail while Closed switches it back to Auto and opens immediately
+    // Clicking anywhere on the rail while Closed switches it back to Auto and opens immediately
     rail.addEventListener('click', ev => {
       if (mode === 'closed' && !ev.target.closest('[data-side-rail-toggle]')) {
-        ev.preventDefault();
         mode = 'auto';
         try { localStorage.setItem(RAIL_KEY, mode); } catch {}
         syncRailModeUI();
-        rail.classList.add('is-open');
-        scheduleCollapse(1800);
-      }
-    });
-
-    // Clicking outside on desktop collapses immediately if open
-    document.addEventListener('pointerdown', ev => {
-      if (window.innerWidth > 960 && rail.classList.contains('is-open') && !rail.contains(ev.target)) {
-        isHovered = false;
-        collapseNow();
-      }
-      if (rail.classList.contains('is-mobile-open') && !rail.contains(ev.target) && !mobileBtn?.contains(ev.target)) {
-        rail.classList.remove('is-mobile-open');
-        mobileBtn?.setAttribute('aria-expanded', 'false');
+        autoPeekOnScroll();
       }
     });
 
@@ -1665,15 +1641,20 @@
       mobileBtn.setAttribute('aria-expanded', String(open));
     });
 
-    // Smooth jump + optional Care Explorer tab activation (collapses rail right after click!)
+    document.addEventListener('click', ev => {
+      if (rail.classList.contains('is-mobile-open') && !rail.contains(ev.target) && !mobileBtn?.contains(ev.target)) {
+        rail.classList.remove('is-mobile-open');
+        mobileBtn?.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // Smooth jump + optional Care Explorer tab activation (Hospitals / Doctors / Specialities / Cost Guide)
     hashLinks.forEach(link => {
       link.addEventListener('click', ev => {
-        if (mode === 'closed') return;
         const href = link.getAttribute('href');
         const target = href ? $(href) : null;
         if (!target) return;
         ev.preventDefault();
-        link.blur();
 
         const tabName = link.dataset.jumpTab;
         if (tabName) {
@@ -1683,11 +1664,6 @@
         links.forEach(l => l.classList.toggle('is-active', l === link));
         rail.classList.remove('is-mobile-open');
         mobileBtn?.setAttribute('aria-expanded', 'false');
-
-        // Collapse immediately and prevent smooth-scroll animation from re-opening the rail
-        isHovered = false;
-        suppressAutoPeekUntil = Date.now() + 950;
-        collapseNow();
 
         const top = target.getBoundingClientRect().top + window.scrollY - 104;
         smoothScrollToY(Math.max(0, Math.round(top)), 0.65);
@@ -1729,22 +1705,16 @@
     }
 
     let rafId = 0;
-    let lastScrollY = window.scrollY;
+    let initialScrolled = false;
     window.addEventListener('scroll', () => {
-      const currentY = window.scrollY;
-      if (Math.abs(currentY - lastScrollY) > 4) {
-        lastScrollY = currentY;
-        autoPeekOnScroll();
-      }
+      if (!initialScrolled && window.scrollY > 12) initialScrolled = true;
+      if (initialScrolled) autoPeekOnScroll();
       if (rafId) return;
       rafId = window.requestAnimationFrame(() => {
         rafId = 0;
         syncActiveByScroll();
       });
     }, { passive: true });
-
-    // Start collapsed cleanly on initial load
-    collapseNow();
     syncActiveByScroll();
   }
 
