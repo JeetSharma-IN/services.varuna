@@ -206,6 +206,9 @@
         btn.disabled = true;
         btn.textContent = 'Signing in…';
         showFormResult('formStatus', 'Connecting to Varuna API…', '');
+        const wakeHintTimer = window.setTimeout(() => {
+          showFormResult('formStatus', 'Waking up Varuna server… this can take 30–50 seconds on the first request.', '');
+        }, 4000);
         try {
           requireApi();
           const res = await fetch(`${API}/api/v1/auth/login`, {
@@ -231,6 +234,7 @@
             : err.message;
           showFormResult('formStatus', msg, false);
         } finally {
+          window.clearTimeout(wakeHintTimer);
           btn.disabled = false;
           btn.textContent = originalText;
         }
@@ -1090,8 +1094,8 @@ Varuna Coordination Desk`
             customerId: custSel.value || null,
             assignedTo: staffSel.value || null,
             contactName: fName.value,
-            contactEmail: fEmail.value || null,
-            contactPhone: fPhone.value,
+            contactEmail: fEmail.value.trim() || null,
+            contactPhone: fPhone.value.trim(),
             contactLocation: fLoc.value || null,
             serviceType: fType.value,
             priority: fPrio.value || 'NORMAL',
@@ -1338,8 +1342,9 @@ Varuna Coordination Desk`
       try {
         await api(`/api/v1/admin/users/${id}/access`, { method: 'PATCH', body: JSON.stringify({ roles: [role], enabled }) });
         await loadUsers();
+        showToast('User access updated');
       } catch (e) {
-        alert(e.message);
+        showToast(e.message, true);
       }
     }));
 
@@ -1550,7 +1555,7 @@ Varuna Coordination Desk`
               country: d.country || 'India',
               establishedYear: since.value ? Number(since.value) : null,
               bedCount: beds.value ? Number(beds.value) : null,
-              phone: phone.value, imageUrl: imgUrl.value, specialitiesSummary: specs.value,
+              phone: phone.value.trim() || null, imageUrl: imgUrl.value.trim() || null, specialitiesSummary: specs.value.trim() || null,
               overview: overview.value, websiteUrl: webUrl.value, publicContactEmail: d.publicContactEmail,
               accreditation: accr.value, internationalPatientDesk: intl.checked,
               partnershipStatus: d.partnershipStatus || 'PARTNER',
@@ -1674,7 +1679,7 @@ Varuna Coordination Desk`
               customSpecialtyName: isCustom ? customSpecInput.value : null,
               hospitalId: hospSel.value || null, registrationNumber: d.registrationNumber,
               experienceYears: exp.value ? Number(exp.value) : null, languages: lang.value,
-              officialProfileUrl: d.officialProfileUrl, imageUrl: imgUrl.value,
+              officialProfileUrl: d.officialProfileUrl, imageUrl: imgUrl.value.trim() || null,
               biography: bio.value, verificationStatus: ver.value,
               permissionToPublish: perm.checked, published: pub.checked
             })
@@ -1763,8 +1768,9 @@ Varuna Coordination Desk`
       try {
         await api(`${endpoint}/${d.id}`, { method: 'DELETE' });
         await loadDirectory();
+        showToast('Record removed');
       } catch (e) {
-        alert(e.message);
+        showToast(e.message, true);
       }
     }));
   }
@@ -1902,11 +1908,11 @@ Varuna Coordination Desk`
       if (e.currentTarget.elements.id) e.currentTarget.elements.id.value = '';
     });
 
-    $('#userSearchBtn')?.addEventListener('click', () => loadUsers().catch(e => alert(e.message)));
+    $('#userSearchBtn')?.addEventListener('click', () => loadUsers().catch(e => showToast(e.message, true)));
     $('#userSearchInput')?.addEventListener('keydown', e => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        loadUsers().catch(err => alert(err.message));
+        loadUsers().catch(err => showToast(err.message, true));
       }
     });
 
@@ -2065,13 +2071,219 @@ Varuna Coordination Desk`
     });
   }
 
+  let selectedRestoreFile = null;
+
+  function formatBytes(bytes) {
+    const n = Number(bytes) || 0;
+    if (n < 1024) return `${n} B`;
+    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+    return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  async function loadBackupStatus() {
+    const banner = $('#backupHealthBanner');
+    const grid = $('#backupInventoryGrid');
+    if (!banner || !grid) return;
+    banner.className = 'backup-banner';
+    banner.textContent = 'Checking live database & photo inventory…';
+    try {
+      const data = await api('/api/v1/admin/backup/status');
+      const c = data.counts || {};
+      const lastBackup = data.lastBackupAt ? new Date(data.lastBackupAt) : null;
+      const daysSince = lastBackup ? Math.floor((Date.now() - lastBackup.getTime()) / 86400000) : null;
+
+      if (!lastBackup) {
+        banner.className = 'backup-banner is-warn';
+        banner.textContent = '⚠ No backup has been downloaded yet. Click "Download Full Backup (.zip)" now to save your first offline snapshot.';
+      } else if (daysSince >= 7) {
+        banner.className = 'backup-banner is-warn';
+        banner.textContent = `⚠ Last backup was ${daysSince} day(s) ago (${lastBackup.toLocaleString()}). Download a fresh snapshot today.`;
+      } else {
+        banner.className = 'backup-banner is-ok';
+        banner.textContent = `✓ Backups healthy — last snapshot saved on ${lastBackup.toLocaleString()}${data.scheduledWebhookConfigured ? ' · Automated webhook active' : ''}.`;
+      }
+
+      const items = [
+        ['Leads & Orders', c.requests ?? 0],
+        ['Hospitals', c.hospitals ?? 0],
+        ['Doctors', c.doctors ?? 0],
+        ['Specialities', c.specialties ?? 0],
+        ['Uploaded Photos', `${c.mediaAssets ?? 0} (${formatBytes(data.mediaTotalBytes)})`],
+        ['Staff Notes', c.notes ?? 0],
+        ['Email Logs', c.emails ?? 0],
+        ['Accounts & CMS', `${c.users ?? 0} users · ${c.pages ?? 0} guides`]
+      ];
+      grid.replaceChildren(...items.map(([label, val]) =>
+        el('div', { className: 'backup-stat' }, [
+          el('span', { text: label }),
+          el('strong', { text: String(val) })
+        ])
+      ));
+    } catch (err) {
+      banner.className = 'backup-banner is-warn';
+      banner.textContent = err.message || 'Could not load backup status.';
+    }
+  }
+
+  async function downloadFullBackup() {
+    const btn = $('#downloadFullBackupBtn');
+    const orig = btn ? btn.textContent : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Packaging full backup…';
+    }
+    status('backupDownloadStatus', 'Exporting all database tables and uploaded photos into one .zip file…', '');
+    try {
+      let res = await raw('/api/v1/admin/backup/download');
+      if (res.status === 401) {
+        await refreshAccess();
+        res = await raw('/api/v1/admin/backup/download');
+      }
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || `Backup failed (${res.status}).`);
+      }
+      const blob = await res.blob();
+      const disp = res.headers.get('Content-Disposition') || '';
+      const headerName = res.headers.get('X-Backup-Filename') || '';
+      const match = /filename\*=UTF-8''([^;]+)|filename="?([^;"]+)/i.exec(disp);
+      const filename = headerName || decodeURIComponent(match?.[1] || match?.[2] || `varuna-full-backup-${new Date().toISOString().slice(0, 10)}.zip`);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      status('backupDownloadStatus', `Downloaded ${filename} (${formatBytes(blob.size)}). Store this file safely in a private folder.`, true);
+      showToast('Full backup downloaded');
+      await loadBackupStatus();
+    } catch (err) {
+      status('backupDownloadStatus', err.message || 'Could not download backup.', false);
+      showToast(err.message || 'Backup failed', true);
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    }
+  }
+
+  function initBackupControls() {
+    $('#downloadFullBackupBtn')?.addEventListener('click', downloadFullBackup);
+
+    const fileInput = $('#restoreZipInput');
+    const previewBox = $('#restorePreviewBox');
+    const confirmForm = $('#restoreConfirmForm');
+    const confirmInput = $('#restoreConfirmWord');
+    const runBtn = $('#runRestoreBtn');
+
+    function resetRestoreUI() {
+      selectedRestoreFile = null;
+      if (fileInput) fileInput.value = '';
+      if (confirmInput) confirmInput.value = '';
+      if (runBtn) runBtn.disabled = true;
+      previewBox?.classList.add('hidden');
+      confirmForm?.classList.add('hidden');
+    }
+
+    confirmInput?.addEventListener('input', () => {
+      if (runBtn) runBtn.disabled = confirmInput.value.trim() !== 'RESTORE' || !selectedRestoreFile;
+    });
+
+    $('#cancelRestoreBtn')?.addEventListener('click', () => {
+      resetRestoreUI();
+      status('restoreStatus', '', '');
+    });
+
+    fileInput?.addEventListener('change', async () => {
+      const file = fileInput.files?.[0];
+      selectedRestoreFile = null;
+      confirmForm?.classList.add('hidden');
+      if (confirmInput) confirmInput.value = '';
+      if (runBtn) runBtn.disabled = true;
+      status('restoreStatus', '', '');
+      if (!file || !previewBox) return;
+
+      previewBox.className = 'backup-preview-card';
+      previewBox.classList.remove('hidden');
+      previewBox.replaceChildren(el('div', { text: `Inspecting ${file.name} (${formatBytes(file.size)}) and verifying SHA-256 checksum…` }));
+
+      try {
+        const fd = new FormData();
+        fd.append('file', file);
+        const info = await api('/api/v1/admin/backup/inspect', { method: 'POST', body: fd });
+        selectedRestoreFile = file;
+        const c = info.counts || {};
+        const pills = [
+          `${c.requests ?? 0} Leads`,
+          `${c.hospitals ?? 0} Hospitals`,
+          `${c.doctors ?? 0} Doctors`,
+          `${c.specialties ?? 0} Specialities`,
+          `${info.mediaFilesIncluded ?? 0} Photos (${formatBytes(info.mediaTotalBytes)})`,
+          `${c.notes ?? 0} Notes`,
+          `${c.emails ?? 0} Email Logs`,
+          `${c.users ?? 0} Accounts`,
+          `${c.pages ?? 0} CMS Guides`
+        ];
+        const nodes = [
+          el('strong', { text: info.checksumVerified ? '✓ Verified Varuna Backup Archive (SHA-256 Checksum Valid)' : '✓ Valid Varuna Backup Archive' }),
+          el('div', { className: 'backup-preview-meta' }, [
+            el('span', { text: `Exported: ${info.exportedAt ? new Date(info.exportedAt).toLocaleString() : 'Unknown'}` }),
+            el('span', { text: `By: ${info.exportedBy || 'Admin'}` }),
+            el('span', { text: `Format: ${info.format || 'varuna-backup-v1'}` })
+          ]),
+          el('div', { className: 'backup-preview-pills' }, pills.map(t => el('span', { className: 'pill pill-brand', text: t })))
+        ];
+        if (Array.isArray(info.warnings) && info.warnings.length) {
+          nodes.push(el('div', { className: 'muted', text: `Note: ${info.warnings.join(' ')}` }));
+        }
+        previewBox.replaceChildren(...nodes);
+        confirmForm?.classList.remove('hidden');
+      } catch (err) {
+        previewBox.className = 'backup-preview-card is-error';
+        previewBox.replaceChildren(el('strong', { text: `Invalid backup file: ${err.message}` }));
+      }
+    });
+
+    confirmForm?.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      if (!selectedRestoreFile || confirmInput?.value.trim() !== 'RESTORE') return;
+      if (runBtn) {
+        runBtn.disabled = true;
+        runBtn.textContent = 'Restoring database & photos…';
+      }
+      status('restoreStatus', 'Running atomic restore — please keep this tab open…', '');
+      try {
+        const fd = new FormData();
+        fd.append('file', selectedRestoreFile);
+        const res = await api('/api/v1/admin/backup/restore', { method: 'POST', body: fd });
+        const rc = res.restoredCounts || {};
+        status('restoreStatus',
+          `✓ ${res.message || 'Restore completed!'} Restored ${rc.requests ?? 0} leads, ${rc.hospitals ?? 0} hospitals, ${rc.doctors ?? 0} doctors, and ${res.restoredMediaFiles ?? 0} photos.`,
+          true);
+        showToast('Full backup restored successfully!');
+        resetRestoreUI();
+        await Promise.all([loadBackupStatus(), loadAdminOverview(), refreshUserLookup()]);
+      } catch (err) {
+        status('restoreStatus', `Restore cancelled (database untouched): ${err.message}`, false);
+        showToast(err.message || 'Restore failed', true);
+      } finally {
+        if (runBtn) {
+          runBtn.textContent = 'Restore Everything From Backup ↗';
+          runBtn.disabled = confirmInput?.value.trim() !== 'RESTORE' || !selectedRestoreFile;
+        }
+      }
+    });
+  }
+
   async function loadSettingsSection(tab = currentSettingsTab) {
     showSettingsSubTab(tab);
     const map = {
       users: loadUsers,
-            pages: loadPages,
+      pages: loadPages,
       emails: loadEmails,
-      audit: loadAudit
+      audit: loadAudit,
+      backup: loadBackupStatus
     };
     await map[tab]?.();
   }
@@ -2091,6 +2303,7 @@ Varuna Coordination Desk`
     initLogout();
     initModal();
     initAdminForms();
+    initBackupControls();
 
     $('#quickPunchBtn')?.addEventListener('click', openQuickPunchModal);
     $('#ordersPunchBtn')?.addEventListener('click', openQuickPunchModal);
@@ -2117,6 +2330,11 @@ Varuna Coordination Desk`
     $('#shortcutAllOrders')?.addEventListener('click', async () => {
       showAdminView('requests');
       await loadAdminRequests().catch(e => showToast(e.message, true));
+    });
+
+    $('#shortcutBackup')?.addEventListener('click', async () => {
+      showAdminView('settings');
+      await loadSettingsSection('backup').catch(e => showToast(e.message, true));
     });
 
     $$('[data-admin-view]').forEach(b => b.addEventListener('click', async () => {

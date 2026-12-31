@@ -1058,3 +1058,118 @@ button:disabled {
 :root[data-theme="dark"] .dir-upload-status.is-success {
   color: #86efac;
 }
+
+
+/* ==========================================================================
+   PATCH 14 — Enterprise Backup & Restore Dashboard Styles
+   ========================================================================== */
+.backup-banner {
+  padding: 13px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--p-line);
+  background: var(--p-bg);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--p-ink);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.backup-banner.is-ok {
+  border-color: rgba(35, 119, 77, 0.35);
+  background: rgba(35, 119, 77, 0.08);
+  color: #166534;
+}
+
+:root[data-theme="dark"] .backup-banner.is-ok {
+  color: #86efac;
+}
+
+.backup-banner.is-warn {
+  border-color: rgba(180, 120, 30, 0.42);
+  background: rgba(180, 120, 30, 0.1);
+  color: #92400e;
+}
+
+:root[data-theme="dark"] .backup-banner.is-warn {
+  color: #fcd34d;
+}
+
+.backup-inventory-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.backup-stat {
+  padding: 13px 15px;
+  border-radius: 14px;
+  border: 1px solid var(--p-line);
+  background: var(--p-bg);
+}
+
+.backup-stat span {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--p-muted);
+}
+
+.backup-stat strong {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--p-ink);
+}
+
+.backup-restore-box {
+  display: grid;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.backup-preview-card {
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(35, 119, 77, 0.35);
+  background: rgba(35, 119, 77, 0.06);
+  display: grid;
+  gap: 10px;
+}
+
+.backup-preview-card.is-error {
+  border-color: rgba(184, 50, 50, 0.4);
+  background: rgba(184, 50, 50, 0.08);
+  color: #b83232;
+}
+
+:root[data-theme="dark"] .backup-preview-card.is-error {
+  color: #fca5a5;
+}
+
+.backup-preview-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 13px;
+  color: var(--p-muted);
+}
+
+.backup-preview-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 960px) {
+  .backup-inventory-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

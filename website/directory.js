@@ -240,12 +240,24 @@ Origin country, preferred city & tentative dates: `);
     if (countEl) countEl.textContent = '0 records';
   }
 
-  async function fetchList(kind) {
+  async function fetchList(kind, attempt = 1) {
     if (!API) return null;
-    const res = await fetch(`${API}${PATHS[kind]}`, { headers: { Accept: 'application/json' } });
-    if (!res.ok) throw new Error('Directory service is currently unavailable.');
-    const rows = await res.json();
-    return Array.isArray(rows) ? rows : [];
+    try {
+      const res = await fetch(`${API}${PATHS[kind]}`, { headers: { Accept: 'application/json' } });
+      if ((res.status === 502 || res.status === 503 || res.status === 504) && attempt < 3) {
+        await new Promise(r => setTimeout(r, 2500 * attempt));
+        return fetchList(kind, attempt + 1);
+      }
+      if (!res.ok) throw new Error('Directory service is currently unavailable.');
+      const rows = await res.json();
+      return Array.isArray(rows) ? rows : [];
+    } catch (err) {
+      if (attempt < 3) {
+        await new Promise(r => setTimeout(r, 2500 * attempt));
+        return fetchList(kind, attempt + 1);
+      }
+      throw err;
+    }
   }
 
   function mountList(container, kind, rows, opts = {}) {

@@ -12,11 +12,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@500;600;700;800&amp;family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../styles.css?v=12.0" />
-  <link rel="stylesheet" href="portal.css?v=12.0" />
+  <link rel="stylesheet" href="../styles.css?v=14.0" />
+  <link rel="stylesheet" href="portal.css?v=14.0" />
   <script src="../assets/js/theme-init.js"></script>
   <script src="../api-config.js"></script>
-  <script defer src="portal.js?v=12.0"></script>
+  <script defer src="portal.js?v=14.0"></script>
 </head>
 <body class="portal-body" data-portal="admin">
   <header class="portal-top">
@@ -71,6 +71,7 @@
           <button class="secondary-btn" id="shortcutAddHospital" data-min-role="MANAGER" type="button">+ Add Hospital</button>
           <button class="secondary-btn" id="shortcutAddDoctor" data-min-role="MANAGER" type="button">+ Add Doctor</button>
           <button class="secondary-btn" id="shortcutAllOrders" type="button">View All Orders →</button>
+          <button class="secondary-btn" id="shortcutBackup" data-min-role="ADMIN" type="button">Backup &amp; Restore ⭳</button>
           <span class="muted speed-bar-note">Tip: Changing a lead’s status auto-saves immediately.</span>
         </div>
 
@@ -222,6 +223,7 @@
           <button class="secondary-btn" data-settings-tab="pages" data-min-role="MANAGER" type="button">CMS Guides</button>
           <button class="secondary-btn" data-settings-tab="emails" type="button">Email Log</button>
           <button class="secondary-btn" data-settings-tab="audit" data-min-role="MANAGER" type="button">Audit History</button>
+          <button class="secondary-btn" data-settings-tab="backup" data-min-role="ADMIN" type="button">Backup &amp; Restore</button>
         </div>
 
         <!-- SUB-TAB: USERS -->
@@ -301,6 +303,57 @@
           <section class="portal-panel">
             <h2>Audit history</h2>
             <div id="auditList" class="empty-state">Loading audit history…</div>
+          </section>
+        </div>
+
+        <!-- SUB-TAB: ENTERPRISE BACKUP & RESTORE (ADMIN ONLY) -->
+        <div id="settings-backup" data-settings-panel="backup" class="hidden">
+          <section class="portal-panel">
+            <div class="panel-head-row">
+              <div>
+                <h2>One-Click Full Backup</h2>
+                <p class="muted">Download one verified <code>.zip</code> file containing every lead, hospital, doctor, speciality, uploaded photo, staff note, email log, CMS page, staff account, and audit history.</p>
+              </div>
+              <div class="inline-actions">
+                <button class="primary-btn" id="downloadFullBackupBtn" type="button">Download Full Backup (.zip) ⭳</button>
+                <a class="secondary-btn" href="https://github.com/JeetSharma-IN/services.varuna/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">Download Website Code (.zip) ↗</a>
+              </div>
+            </div>
+
+            <div id="backupHealthBanner" class="backup-banner">Checking live backup status…</div>
+            <div id="backupInventoryGrid" class="backup-inventory-grid"></div>
+            <div id="backupDownloadStatus" class="status-msg" aria-live="polite"></div>
+
+            <div class="notice">
+              <strong>Security note:</strong> Keep downloaded backup <code>.zip</code> files in a private folder or encrypted Google Drive — they contain customer phone numbers and account records. Never upload a backup file to a public GitHub repository.
+            </div>
+          </section>
+
+          <section class="portal-panel">
+            <h2>One-Click Full Restore</h2>
+            <p class="muted">Moved to a new database or recovering after an issue? Upload any previously downloaded <code>varuna-full-backup-*.zip</code> file below. Every restore verifies the SHA-256 checksum first and runs inside a single database transaction — if anything is invalid, your live data stays untouched.</p>
+
+            <div class="backup-restore-box">
+              <div class="field full">
+                <label for="restoreZipInput">Step 1: Choose Varuna backup archive (<code>.zip</code>, max 50 MB)</label>
+                <input id="restoreZipInput" type="file" accept=".zip,application/zip" />
+              </div>
+
+              <div id="restorePreviewBox" class="backup-preview-card hidden" aria-live="polite"></div>
+
+              <form id="restoreConfirmForm" class="portal-form hidden">
+                <div class="field full">
+                  <label for="restoreConfirmWord">Step 2: Type <strong>RESTORE</strong> to replace current database &amp; photos with this backup</label>
+                  <input id="restoreConfirmWord" name="confirmWord" type="text" autocomplete="off" placeholder="Type RESTORE in capital letters" required />
+                </div>
+                <div class="field full inline-actions">
+                  <button class="danger-btn" id="runRestoreBtn" type="submit" disabled>Restore Everything From Backup ↗</button>
+                  <button class="secondary-btn" id="cancelRestoreBtn" type="button">Cancel</button>
+                </div>
+              </form>
+
+              <div id="restoreStatus" class="status-msg" aria-live="polite"></div>
+            </div>
           </section>
         </div>
       </section>
