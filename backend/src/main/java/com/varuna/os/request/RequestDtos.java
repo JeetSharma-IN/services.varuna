@@ -13,7 +13,7 @@ public final class RequestDtos {
     public record PublicEnquiry(
             @NotBlank @Size(max = 120) String name,
             @Email @Size(max = 160) String email,
-            @NotBlank @Size(min = 6, max = 32) String phone,
+            @NotBlank @Size(min = 6, max = 32) @Pattern(regexp = "^\\+?[0-9][0-9\\s\\-()]{5,30}$", message = "Enter a valid phone number using digits only.") String phone,
             @Size(max = 80) String service,
             @Size(max = 160) String location,
             @NotBlank @Size(max = 2000) String message,
@@ -33,7 +33,7 @@ public final class RequestDtos {
     public record AdminCreateRequest(
             @NotBlank @Size(max = 120) String contactName,
             @Email @Size(max = 160) String contactEmail,
-            @NotBlank @Size(min = 6, max = 32) String contactPhone,
+            @NotBlank @Size(min = 6, max = 32) @Pattern(regexp = "^\\+?[0-9][0-9\\s\\-()]{5,30}$", message = "Enter a valid phone number using digits only.") String contactPhone,
             @Size(max = 160) String contactLocation,
             @NotNull ServiceType serviceType,
             @NotBlank @Size(max = 180) String subject,

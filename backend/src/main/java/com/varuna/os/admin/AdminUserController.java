@@ -136,7 +136,7 @@ public class AdminUserController {
             @NotBlank @Size(max = 120) String fullName,
             @NotBlank @Email @Size(max = 160) String email,
             @NotBlank @Size(min = 10, max = 72) String password,
-            @Size(max = 32) String phone,
+            @Size(max = 32) @Pattern(regexp = "^$|^\\+?[0-9][0-9\\s\\-()]{5,30}$", message = "Enter a valid phone number using digits only.") String phone,
             @Size(max = 100) String country,
             @Size(max = 100) String city,
             LocalDate dateOfBirth,

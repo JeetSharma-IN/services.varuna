@@ -39,7 +39,7 @@ public class RequestService {
         }
         String name = r.name().trim();
         String email = normalizeOptionalEmail(r.email());
-        String phone = r.phone().trim();
+        String phone = normalizeRequiredPhone(r.phone());
         ServiceType type = mapService(r.service());
         String subject = subject(type, r.message());
         ServiceRequest saved = requests.save(new ServiceRequest(
@@ -80,7 +80,7 @@ public class RequestService {
         validateAssignee(assigned);
         ServiceRequest saved = new ServiceRequest(
                 reference(), customer, staff, r.contactName().trim(), email,
-                r.contactPhone().trim(), trimOrNull(r.contactLocation()), r.serviceType(),
+                normalizeRequiredPhone(r.contactPhone()), trimOrNull(r.contactLocation()), r.serviceType(),
                 r.subject().trim(), r.description().trim(), r.detailsJson(),
                 "staff-created", true, "2026-12-staff-v1", "staff_created_request");
         if (assigned != null) saved.setAssignedTo(assigned);
@@ -229,6 +229,16 @@ public class RequestService {
         if (!user.isEnabled() || !staffRole) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Requests can only be assigned to an enabled staff account.");
         }
+    }
+
+    private String normalizeRequiredPhone(String raw) {
+        String cleaned = raw == null ? "" : raw.trim().replaceAll("[^0-9+\\s\\-()]", "");
+        String digits = cleaned.replaceAll("[^0-9]", "");
+        if (digits.length() < 7 || digits.length() > 15) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Please enter a valid phone number with 7 to 15 digits.");
+        }
+        return cleaned;
     }
 
     private String normalizeOptionalEmail(String email) {

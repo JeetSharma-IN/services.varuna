@@ -4,8 +4,11 @@ import com.varuna.os.audit.AuditService;
 import com.varuna.os.config.AppProperties;
 import com.varuna.os.user.UserEntity;
 import com.varuna.os.user.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.*;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -14,29 +17,36 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.nio.file.*;
+import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
 @RestController
 public class DirectoryMediaController {
+    private static final Logger log = LoggerFactory.getLogger(DirectoryMediaController.class);
     private static final long MAX_IMAGE_BYTES = 5L * 1024L * 1024L;
-    private static final Pattern SAFE_FILENAME = Pattern.compile("^[a-f0-9-]{36}\\.(jpg|png|webp)$");
+    private static final Pattern SAFE_FILENAME = Pattern.compile("^[a-f0-9-]{36}\.(jpg|png|webp)$");
 
     private final Path mediaRoot;
+    private final JdbcTemplate jdbc;
     private final UserRepository users;
     private final AuditService audit;
 
-    public DirectoryMediaController(AppProperties props, UserRepository users, AuditService audit) {
+    public DirectoryMediaController(AppProperties props, JdbcTemplate jdbc, UserRepository users, AuditService audit) {
+        this.jdbc = jdbc;
         this.users = users;
         this.audit = audit;
+        Path rootDir = null;
         try {
-            this.mediaRoot = Path.of(props.getDocuments().getStoragePath())
+            rootDir = Path.of(props.getDocuments().getStoragePath())
                     .toAbsolutePath().normalize().resolve("public-media").normalize();
-            Files.createDirectories(this.mediaRoot);
+            Files.createDirectories(rootDir);
         } catch (Exception ex) {
-            throw new IllegalStateException("Could not initialise public directory media storage.", ex);
+            log.warn("Could not initialise local public-media fallback directory: {}", ex.getMessage());
         }
+        this.mediaRoot = rootDir;
     }
 
     @PostMapping(value = "/api/v1/admin/media/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -57,18 +67,32 @@ public class DirectoryMediaController {
                         "Only genuine JPEG, PNG, or WebP images are accepted.");
             }
             String filename = UUID.randomUUID() + "." + detected.ext();
-            Path target = mediaRoot.resolve(filename).normalize();
-            if (!target.startsWith(mediaRoot)) {
-                throw new SecurityException("Invalid media path");
+
+            jdbc.update(
+                    "INSERT INTO media_assets (filename, content_type, size_bytes, data) VALUES (?, ?, ?, ?)",
+                    filename, detected.mime(), (long) bytes.length, bytes
+            );
+
+            if (mediaRoot != null) {
+                try {
+                    Path target = mediaRoot.resolve(filename).normalize();
+                    if (target.startsWith(mediaRoot)) {
+                        Files.write(target, bytes, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+                    }
+                } catch (Exception diskEx) {
+                    log.debug("Skipped local media mirror for {}: {}", filename, diskEx.getMessage());
+                }
             }
-            Files.write(target, bytes, StandardOpenOption.CREATE_NEW);
-            UserEntity actor = users.findByEmailIgnoreCase(jwt.getSubject()).orElseThrow();
+
+            UserEntity actor = users.findByEmailIgnoreCase(jwt.getSubject())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found."));
             String publicPath = "/api/v1/public/media/" + filename;
             audit.record(actor.getId(), "DIRECTORY_IMAGE_UPLOADED", "MEDIA", filename, null, detected.mime());
             return Map.of("imageUrl", publicPath, "contentType", detected.mime(), "sizeBytes", bytes.length);
         } catch (ResponseStatusException ex) {
             throw ex;
         } catch (Exception ex) {
+            log.error("Could not store directory image", ex);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not store directory image.");
         }
     }
@@ -78,23 +102,53 @@ public class DirectoryMediaController {
         if (filename == null || !SAFE_FILENAME.matcher(filename).matches()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid media filename.");
         }
-        Path target = mediaRoot.resolve(filename).normalize();
-        if (!target.startsWith(mediaRoot) || !Files.isRegularFile(target)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Image not found.");
-        }
-        try {
-            byte[] bytes = Files.readAllBytes(target);
-            MediaType type = filename.endsWith(".png")
-                    ? MediaType.IMAGE_PNG
-                    : (filename.endsWith(".webp") ? MediaType.parseMediaType("image/webp") : MediaType.IMAGE_JPEG);
+
+        List<StoredMedia> rows = jdbc.query(
+                "SELECT content_type, data FROM media_assets WHERE filename = ?",
+                (rs, rowNum) -> new StoredMedia(rs.getString("content_type"), rs.getBytes("data")),
+                filename
+        );
+        if (!rows.isEmpty() && rows.get(0).data() != null) {
+            StoredMedia media = rows.get(0);
+            MediaType type = resolveMediaType(filename, media.contentType());
             return ResponseEntity.ok()
                     .contentType(type)
-                    .cacheControl(CacheControl.maxAge(java.time.Duration.ofHours(24)).cachePublic())
+                    .cacheControl(CacheControl.maxAge(Duration.ofHours(24)).cachePublic())
                     .header("X-Content-Type-Options", "nosniff")
-                    .body(new ByteArrayResource(bytes));
-        } catch (Exception ex) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not read image.");
+                    .body(new ByteArrayResource(media.data()));
         }
+
+        if (mediaRoot != null) {
+            Path target = mediaRoot.resolve(filename).normalize();
+            if (target.startsWith(mediaRoot) && Files.isRegularFile(target)) {
+                try {
+                    byte[] bytes = Files.readAllBytes(target);
+                    MediaType type = resolveMediaType(filename, null);
+                    return ResponseEntity.ok()
+                            .contentType(type)
+                            .cacheControl(CacheControl.maxAge(Duration.ofHours(24)).cachePublic())
+                            .header("X-Content-Type-Options", "nosniff")
+                            .body(new ByteArrayResource(bytes));
+                } catch (Exception ex) {
+                    throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not read image.");
+                }
+            }
+        }
+
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Image not found.");
+    }
+
+    private MediaType resolveMediaType(String filename, String storedMime) {
+        if (storedMime != null && !storedMime.isBlank()) {
+            try {
+                return MediaType.parseMediaType(storedMime);
+            } catch (Exception ignored) {
+                // fallback to extension
+            }
+        }
+        return filename.endsWith(".png")
+                ? MediaType.IMAGE_PNG
+                : (filename.endsWith(".webp") ? MediaType.parseMediaType("image/webp") : MediaType.IMAGE_JPEG);
     }
 
     private DetectedImage detectImage(byte[] d) {
@@ -113,4 +167,5 @@ public class DirectoryMediaController {
     }
 
     private record DetectedImage(String ext, String mime) {}
+    private record StoredMedia(String contentType, byte[] data) {}
 }

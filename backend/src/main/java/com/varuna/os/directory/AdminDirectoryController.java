@@ -27,7 +27,9 @@ import java.util.UUID;
 @RequestMapping("/api/v1/admin")
 public class AdminDirectoryController {
     private static final java.util.regex.Pattern LOCAL_MEDIA_PATH =
-            java.util.regex.Pattern.compile("^/api/v1/public/media/[a-f0-9-]{36}\\.(jpg|png|webp)$");
+            java.util.regex.Pattern.compile("^/api/v1/public/media/[a-f0-9-]{36}\.(jpg|png|webp)$");
+    private static final java.util.regex.Pattern EMBEDDED_MEDIA_PATH =
+            java.util.regex.Pattern.compile("(/api/v1/public/media/[a-f0-9-]{36}\.(jpg|png|webp))$");
 
     private final HospitalRepository hospitals;
     private final DoctorRepository doctors;
@@ -45,23 +47,23 @@ public class AdminDirectoryController {
     }
 
     @GetMapping("/hospitals")
-    public List<Hospital> hospitals() {
-        return hospitals.findAll();
+    public List<AdminHospitalView> hospitals() {
+        return hospitals.findAllByOrderByNameAsc().stream().map(AdminHospitalView::from).toList();
     }
 
     @Transactional
     @PostMapping("/hospitals")
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     @ResponseStatus(HttpStatus.CREATED)
-    public Hospital createHospital(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody HospitalWrite r) {
+    public AdminHospitalView createHospital(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody HospitalWrite r) {
         validateHttps(r.websiteUrl());
-        validateImageRef(r.imageUrl());
+        String normalizedImage = normalizeAndValidateImageRef(r.imageUrl());
         checkHospital(r.published(), r.permissionToPublish());
         Hospital h = new Hospital();
         h.update(
                 r.name().trim(), trimOrNull(r.address()), r.city().trim(), trimOrNull(r.state()),
                 r.country() == null || r.country().isBlank() ? "India" : r.country().trim(),
-                r.establishedYear(), r.bedCount(), trimOrNull(r.phone()), trimOrNull(r.imageUrl()),
+                r.establishedYear(), r.bedCount(), trimOrNull(r.phone()), normalizedImage,
                 trimOrNull(r.specialitiesSummary()), trimOrNull(r.overview()), trimOrNull(r.websiteUrl()),
                 trimOrNull(r.publicContactEmail()), trimOrNull(r.accreditation()),
                 r.internationalPatientDesk(),
@@ -70,31 +72,31 @@ public class AdminDirectoryController {
         );
         h = hospitals.save(h);
         audit.record(actor(jwt), "HOSPITAL_CREATED", "HOSPITAL", h.getId().toString(), null, h.getName());
-        return h;
+        return AdminHospitalView.from(h);
     }
 
     @Transactional
     @PutMapping("/hospitals/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
-    public Hospital updateHospital(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @Valid @RequestBody HospitalWrite r) {
+    public AdminHospitalView updateHospital(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @Valid @RequestBody HospitalWrite r) {
         validateHttps(r.websiteUrl());
-        validateImageRef(r.imageUrl());
+        String normalizedImage = normalizeAndValidateImageRef(r.imageUrl());
         checkHospital(r.published(), r.permissionToPublish());
         Hospital h = hospitals.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Hospital not found."));
         h.update(
                 r.name().trim(), trimOrNull(r.address()), r.city().trim(), trimOrNull(r.state()),
                 r.country() == null || r.country().isBlank() ? "India" : r.country().trim(),
-                r.establishedYear(), r.bedCount(), trimOrNull(r.phone()), trimOrNull(r.imageUrl()),
+                r.establishedYear(), r.bedCount(), trimOrNull(r.phone()), normalizedImage,
                 trimOrNull(r.specialitiesSummary()), trimOrNull(r.overview()), trimOrNull(r.websiteUrl()),
                 trimOrNull(r.publicContactEmail()), trimOrNull(r.accreditation()),
                 r.internationalPatientDesk(),
                 r.partnershipStatus() == null || r.partnershipStatus().isBlank() ? "PARTNER" : r.partnershipStatus(),
                 r.permissionToPublish(), r.published()
         );
-        hospitals.save(h);
+        h = hospitals.save(h);
         audit.record(actor(jwt), "HOSPITAL_UPDATED", "HOSPITAL", id.toString(), null, h.getName());
-        return h;
+        return AdminHospitalView.from(h);
     }
 
     @Transactional
@@ -187,7 +189,7 @@ public class AdminDirectoryController {
 
     private Doctor saveDoctor(Doctor d, DoctorWrite r) {
         validateHttps(r.officialProfileUrl());
-        validateImageRef(r.imageUrl());
+        String normalizedImage = normalizeAndValidateImageRef(r.imageUrl());
         String verification = r.verificationStatus() == null || r.verificationStatus().isBlank() ? "VERIFIED" : r.verificationStatus();
         if (!List.of("UNVERIFIED", "PENDING", "VERIFIED").contains(verification)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid doctor verification status.");
@@ -220,7 +222,7 @@ public class AdminDirectoryController {
         d.update(
                 r.fullName().trim(), trimOrNull(r.qualifications()), specialty, hospital,
                 trimOrNull(r.registrationNumber()), r.experienceYears(), trimOrNull(r.languages()),
-                trimOrNull(r.officialProfileUrl()), trimOrNull(r.imageUrl()), trimOrNull(r.biography()),
+                trimOrNull(r.officialProfileUrl()), normalizedImage, trimOrNull(r.biography()),
                 verification, r.permissionToPublish(), r.published()
         );
         return doctors.save(d);
@@ -245,17 +247,38 @@ public class AdminDirectoryController {
         }
     }
 
-    private void validateImageRef(String imageUrl) {
-        if (imageUrl == null || imageUrl.isBlank()) return;
+    private String normalizeAndValidateImageRef(String imageUrl) {
+        if (imageUrl == null || imageUrl.isBlank()) return null;
         String trimmed = imageUrl.trim();
-        if (LOCAL_MEDIA_PATH.matcher(trimmed).matches()) return;
+        if (LOCAL_MEDIA_PATH.matcher(trimmed).matches()) return trimmed;
+        var embedded = EMBEDDED_MEDIA_PATH.matcher(trimmed);
+        if (embedded.find()) return embedded.group(1);
         validateHttps(trimmed);
+        return trimmed;
     }
 
     private void checkHospital(boolean published, boolean permission) {
         if (published && !permission) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Please tick 'Written permission to publish recorded' before publishing publicly.");
+        }
+    }
+
+    public record AdminHospitalView(
+            UUID id, String name, String address, String city, String state, String country,
+            Integer establishedYear, Integer bedCount, String phone, String imageUrl,
+            String specialitiesSummary, String overview, String websiteUrl, String publicContactEmail,
+            String accreditation, boolean internationalPatientDesk, String partnershipStatus,
+            boolean permissionToPublish, boolean published
+    ) {
+        static AdminHospitalView from(Hospital h) {
+            return new AdminHospitalView(
+                    h.getId(), h.getName(), h.getAddress(), h.getCity(), h.getState(), h.getCountry(),
+                    h.getEstablishedYear(), h.getBedCount(), h.getPhone(), h.getImageUrl(),
+                    h.getSpecialitiesSummary(), h.getOverview(), h.getWebsiteUrl(), h.getPublicContactEmail(),
+                    h.getAccreditation(), h.isInternationalPatientDesk(), h.getPartnershipStatus(),
+                    h.isPermissionToPublish(), h.isPublished()
+            );
         }
     }
 
@@ -287,7 +310,7 @@ public class AdminDirectoryController {
             @Size(max = 100) String country,
             @Min(1800) @Max(2030) Integer establishedYear,
             @Min(1) @Max(20000) Integer bedCount,
-            @Size(max = 40) String phone,
+            @Size(max = 40) @Pattern(regexp = "^$|^\+?[0-9][0-9\s\-()]{5,34}$", message = "Phone must contain digits only (optional +, spaces, or hyphens).") String phone,
             @Size(max = 500) String imageUrl,
             @Size(max = 500) String specialitiesSummary,
             @Size(max = 5000) String overview,
