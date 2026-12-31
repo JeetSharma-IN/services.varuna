@@ -1595,9 +1595,12 @@
     const triggerBtn = $('[data-side-rail-mobile]');
     if (!rail || !triggerBtn) return;
 
+    document.body.classList.add('has-page-rail');
+
     const links = $$('.side-rail-link', rail);
     const hashLinks = links.filter(a => (a.getAttribute('href') || '').startsWith('#'));
     const closeBtn = $('[data-side-rail-close]', rail);
+    const darkBands = $$('.home-hero, .inner-hero, .legacy-section, .cta-band, .site-footer');
 
     const MENU_SVG = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.2h11M2.5 8h8.5M2.5 11.8h11"/></svg>';
     const CARET_SVG = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg>';
@@ -1653,6 +1656,20 @@
       triggerLabel.textContent = text || 'Sections';
     }
 
+    // Automatically adapt frameless left-gutter text color over dark hero/legacy/CTA/footer sections
+    function syncContrastTone() {
+      if (window.innerWidth < 1280) {
+        rail.classList.remove('is-on-dark');
+        return;
+      }
+      const midY = window.innerHeight * 0.5;
+      const overDark = darkBands.some(sec => {
+        const rect = sec.getBoundingClientRect();
+        return rect.top <= midY && rect.bottom >= midY;
+      });
+      rail.classList.toggle('is-on-dark', overDark);
+    }
+
     // Smooth jump + optional Care Explorer tab activation (Hospitals / Doctors / Specialities / Cost Guide)
     hashLinks.forEach(link => {
       link.addEventListener('click', ev => {
@@ -1680,7 +1697,6 @@
       link.addEventListener('click', () => setOpen(false));
     });
 
-    // Lightweight scroll-spy updates only the tiny pill label (never opens the menu)
     const uniqueTargets = [];
     const seen = new Set();
     hashLinks.forEach(link => {
@@ -1694,6 +1710,7 @@
     });
 
     function syncActiveByScroll() {
+      syncContrastTone();
       if (!uniqueTargets.length) return;
       const scrollY = window.scrollY || window.pageYOffset;
       const probe = scrollY + 190;
@@ -1726,7 +1743,10 @@
         syncActiveByScroll();
       });
     }, { passive: true });
-    window.addEventListener('resize', syncActiveByScroll, { passive: true });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 1280) setOpen(false);
+      syncActiveByScroll();
+    }, { passive: true });
     syncActiveByScroll();
   }
   function initYatraCircuitButtons() {
