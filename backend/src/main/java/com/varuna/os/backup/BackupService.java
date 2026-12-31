@@ -14,12 +14,15 @@ import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.io.ByteArrayInputStream;
+import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.security.MessageDigest;
 import java.sql.Date;
@@ -30,6 +33,7 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -39,8 +43,6 @@ import java.util.zip.ZipOutputStream;
 public class BackupService {
     private static final Logger log = LoggerFactory.getLogger(BackupService.class);
     private static final String BACKUP_FORMAT = "varuna-backup-v1";
-    private static final long MAX_UNCOMPRESSED_BYTES = 100L * 1024L * 1024L;
-    private static final int MAX_ZIP_ENTRIES = 2500;
     private static final Pattern SAFE_MEDIA_FILENAME = Pattern.compile("^[a-f0-9-]{36}\\.(jpg|png|webp)$");
     private static final DateTimeFormatter FILE_TS = DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss").withZone(ZoneOffset.UTC);
 
@@ -95,11 +97,21 @@ public class BackupService {
         out.put("lastBackupAt", lastBackupAt);
         out.put("lastRestoreAt", lastRestoreAt);
         out.put("scheduledWebhookConfigured", webhookReady);
+        out.put("maxRestoreBytes", props.getBackup().getMaxRestoreBytes());
         out.put("checkedAt", Instant.now());
         return out;
     }
 
-    public BackupArchive createBackupZip(UUID actorId, String exportedBy, String ip, boolean scheduled) {
+    public String nextArchiveFilename() {
+        return "varuna-full-backup-" + FILE_TS.format(Instant.now()) + ".zip";
+    }
+
+    /**
+     * Streams the complete database snapshot and every uploaded photo directly to the HTTP output stream.
+     * Photos are read from PostgreSQL one row at a time so heap usage stays low regardless of backup size.
+     */
+    public void writeBackupZipToStream(OutputStream targetOut, String archiveName, UUID actorId,
+                                       String exportedBy, String ip, boolean scheduled) {
         Instant now = Instant.now();
 
         Map<String, Object> database = new LinkedHashMap<>();
@@ -137,29 +149,13 @@ public class BackupService {
         List<Map<String, Object>> analyticsEvents = queryRows(
                 "SELECT id, event_name, page_path, session_key_hash, created_at FROM analytics_events ORDER BY created_at ASC");
 
-        List<MediaRecord> mediaRecords = jdbc.query(
-                "SELECT filename, content_type, size_bytes, data, created_at FROM media_assets ORDER BY created_at ASC",
-                (rs, rowNum) -> new MediaRecord(
-                        rs.getString("filename"),
-                        rs.getString("content_type"),
-                        rs.getLong("size_bytes"),
-                        rs.getBytes("data"),
-                        rs.getTimestamp("created_at") == null ? null : rs.getTimestamp("created_at").toInstant().toString()
-                )
-        );
-
-        List<Map<String, Object>> mediaMeta = new ArrayList<>();
+        // Lightweight metadata query only (zero binary BYTEA held in memory here)
+        List<Map<String, Object>> mediaMeta = queryRows(
+                "SELECT filename, content_type, size_bytes, created_at FROM media_assets ORDER BY created_at ASC");
         long mediaTotalBytes = 0L;
-        for (MediaRecord mr : mediaRecords) {
-            byte[] bin = mr.data() == null ? new byte[0] : mr.data();
-            mediaTotalBytes += bin.length;
-            Map<String, Object> mm = new LinkedHashMap<>();
-            mm.put("filename", mr.filename());
-            mm.put("content_type", mr.contentType());
-            mm.put("size_bytes", bin.length);
-            mm.put("sha256", sha256Hex(bin));
-            mm.put("created_at", mr.createdAt());
-            mediaMeta.add(mm);
+        for (Map<String, Object> mm : mediaMeta) {
+            Object sz = mm.get("size_bytes");
+            if (sz instanceof Number n) mediaTotalBytes += n.longValue();
         }
 
         database.put("app_users", appUsers);
@@ -192,7 +188,7 @@ public class BackupService {
         counts.put("emails", emailLogs.size());
         counts.put("auditLogs", auditLogs.size());
         counts.put("analyticsEvents", analyticsEvents.size());
-        counts.put("mediaAssets", mediaRecords.size());
+        counts.put("mediaAssets", mediaMeta.size());
 
         Map<String, Object> manifest = new LinkedHashMap<>();
         manifest.put("format", BACKUP_FORMAT);
@@ -223,308 +219,363 @@ public class BackupService {
                 + "This archive contains customer contact details and password hashes. Store it in a private drive or encrypted folder.\n"
                 + "NEVER upload this file to a public GitHub repository.\n";
 
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        try (ZipOutputStream zos = new ZipOutputStream(baos, StandardCharsets.UTF_8)) {
+        AtomicInteger writtenMedia = new AtomicInteger(0);
+        try (ZipOutputStream zos = new ZipOutputStream(targetOut, StandardCharsets.UTF_8)) {
             writeZipEntry(zos, "manifest.json", manifestBytes);
             writeZipEntry(zos, "database.json", databaseBytes);
             writeZipEntry(zos, "README-RESTORE.txt", readmeText.getBytes(StandardCharsets.UTF_8));
-            for (MediaRecord mr : mediaRecords) {
-                if (mr.filename() != null && SAFE_MEDIA_FILENAME.matcher(mr.filename()).matches() && mr.data() != null) {
-                    writeZipEntry(zos, "media/" + mr.filename(), mr.data());
+
+            // Stream each photo one by one directly into the ZIP so RAM never grows with total photo count
+            jdbc.query("SELECT filename, data FROM media_assets ORDER BY created_at ASC", rs -> {
+                String fn = rs.getString("filename");
+                byte[] bin = rs.getBytes("data");
+                if (fn != null && SAFE_MEDIA_FILENAME.matcher(fn).matches() && bin != null) {
+                    try {
+                        writeZipEntry(zos, "media/" + fn, bin);
+                        writtenMedia.incrementAndGet();
+                    } catch (IOException ioEx) {
+                        throw new IllegalStateException("Failed while streaming media entry " + fn, ioEx);
+                    }
                 }
-            }
+            });
+            zos.finish();
+            zos.flush();
         } catch (IOException ex) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not build backup archive.");
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not stream backup archive.");
         }
 
-        String archiveName = "varuna-full-backup-" + FILE_TS.format(now) + ".zip";
         audit.record(actorId,
                 scheduled ? "SYSTEM_BACKUP_SCHEDULED" : "SYSTEM_BACKUP_DOWNLOADED",
                 "SYSTEM", archiveName, ip,
                 "Exported " + serviceRequests.size() + " leads, " + hospitals.size() + " hospitals, "
-                        + doctors.size() + " doctors, " + mediaRecords.size() + " photos");
-        return new BackupArchive(archiveName, baos.toByteArray(), manifest);
+                        + doctors.size() + " doctors, " + writtenMedia.get() + " photos");
     }
 
+    /**
+     * Streaming dry-run validation: reads manifest.json and database.json and counts media/* entries
+     * without loading media binary files into heap memory.
+     */
     public Map<String, Object> inspectBackupZip(MultipartFile file) {
-        ParsedBackup parsed = parseAndValidateZip(file);
-        Map<String, Object> out = new LinkedHashMap<>();
-        out.put("valid", true);
-        out.put("format", parsed.manifest().get("format"));
-        out.put("exportedAt", parsed.manifest().get("exportedAt"));
-        out.put("exportedBy", parsed.manifest().get("exportedBy"));
-        out.put("checksumVerified", parsed.checksumVerified());
-        out.put("counts", parsed.counts());
-        out.put("mediaFilesIncluded", parsed.mediaFiles().size());
-        out.put("mediaTotalBytes", parsed.mediaTotalBytes());
-        out.put("warnings", parsed.warnings());
-        return out;
+        validateUploadedFile(file);
+        try (InputStream is = new BufferedInputStream(file.getInputStream())) {
+            ParsedBackupMeta parsed = scanAndValidateStream(is);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("valid", true);
+            out.put("format", parsed.manifest().get("format"));
+            out.put("exportedAt", parsed.manifest().get("exportedAt"));
+            out.put("exportedBy", parsed.manifest().get("exportedBy"));
+            out.put("checksumVerified", parsed.checksumVerified());
+            out.put("counts", parsed.counts());
+            out.put("mediaFilesIncluded", parsed.mediaFileCount());
+            out.put("mediaTotalBytes", parsed.mediaTotalBytes());
+            out.put("warnings", parsed.warnings());
+            return out;
+        } catch (ResponseStatusException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Could not inspect backup archive. Make sure it is a valid Varuna .zip backup.");
+        }
     }
 
+    /**
+     * Two-pass disk-backed atomic restore:
+     * 1) Spills uploaded ZIP to a temp file and validates manifest, SHA-256 checksum, and active ADMIN.
+     * 2) Restores all relational tables and streams media/* entries one by one into PostgreSQL inside one transaction.
+     */
     @Transactional
     public Map<String, Object> restoreBackupZip(MultipartFile file, UUID actorId, String ip) {
-        ParsedBackup parsed = parseAndValidateZip(file);
-        Map<String, List<Map<String, Object>>> tables = parsed.tables();
+        validateUploadedFile(file);
+        Path tempZip = null;
+        try {
+            tempZip = Files.createTempFile("varuna-restore-", ".zip");
+            try (InputStream in = file.getInputStream()) {
+                Files.copy(in, tempZip, StandardCopyOption.REPLACE_EXISTING);
+            }
 
-        // 1. Delete existing rows in reverse foreign-key order (atomic inside @Transactional)
-        jdbc.update("DELETE FROM account_tokens");
-        jdbc.update("DELETE FROM refresh_sessions");
-        jdbc.update("DELETE FROM request_notes");
-        jdbc.update("DELETE FROM email_logs");
-        jdbc.update("DELETE FROM audit_logs");
-        jdbc.update("DELETE FROM analytics_events");
-        jdbc.update("DELETE FROM service_requests");
-        jdbc.update("DELETE FROM content_pages");
-        jdbc.update("DELETE FROM navigation_items");
-        jdbc.update("DELETE FROM doctors");
-        jdbc.update("DELETE FROM hospitals");
-        jdbc.update("DELETE FROM specialties");
-        jdbc.update("DELETE FROM user_roles");
-        jdbc.update("DELETE FROM app_users");
-        jdbc.update("DELETE FROM media_assets");
+            // Pass 1: Validate archive integrity and parse relational tables before modifying live DB
+            ParsedBackupMeta parsed;
+            try (InputStream is = new BufferedInputStream(Files.newInputStream(tempZip))) {
+                parsed = scanAndValidateStream(is);
+            }
+            Map<String, List<Map<String, Object>>> tables = parsed.tables();
 
-        // 2. Restore tables in exact forward foreign-key order
-        Set<UUID> restoredUserIds = new HashSet<>();
-        for (Map<String, Object> r : tables.get("app_users")) {
-            UUID id = reqUuid(r.get("id"), "app_users.id");
-            restoredUserIds.add(id);
-            jdbc.update(
-                    "INSERT INTO app_users (id, full_name, email, password_hash, phone, country, city, date_of_birth, " +
-                    "enabled, email_verified, created_at, updated_at, last_login_at, privacy_consent_at, privacy_policy_version) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    pUuid(id), pStr(r.get("full_name")), pStr(r.get("email")), pStr(r.get("password_hash")),
-                    pStr(r.get("phone")), pStr(r.get("country")), pStr(r.get("city")), pDate(r.get("date_of_birth")),
-                    pBool(r.get("enabled"), true), pBool(r.get("email_verified"), false),
-                    pTsOrNow(r.get("created_at")), pTsOrNow(r.get("updated_at")), pTs(r.get("last_login_at")),
-                    pTs(r.get("privacy_consent_at")), pStr(r.get("privacy_policy_version"))
-            );
-        }
+            // 1. Delete existing rows in reverse foreign-key order (atomic inside @Transactional)
+            jdbc.update("DELETE FROM account_tokens");
+            jdbc.update("DELETE FROM refresh_sessions");
+            jdbc.update("DELETE FROM request_notes");
+            jdbc.update("DELETE FROM email_logs");
+            jdbc.update("DELETE FROM audit_logs");
+            jdbc.update("DELETE FROM analytics_events");
+            jdbc.update("DELETE FROM service_requests");
+            jdbc.update("DELETE FROM content_pages");
+            jdbc.update("DELETE FROM navigation_items");
+            jdbc.update("DELETE FROM doctors");
+            jdbc.update("DELETE FROM hospitals");
+            jdbc.update("DELETE FROM specialties");
+            jdbc.update("DELETE FROM user_roles");
+            jdbc.update("DELETE FROM app_users");
+            jdbc.update("DELETE FROM media_assets");
 
-        for (Map<String, Object> r : tables.get("user_roles")) {
-            jdbc.update(
-                    "INSERT INTO user_roles (user_id, role) VALUES (?, ?) ON CONFLICT DO NOTHING",
-                    pUuid(reqUuid(r.get("user_id"), "user_roles.user_id")), pStr(r.get("role"))
-            );
-        }
+            // 2. Restore tables in exact forward foreign-key order
+            Set<UUID> restoredUserIds = new HashSet<>();
+            for (Map<String, Object> r : tables.get("app_users")) {
+                UUID id = reqUuid(r.get("id"), "app_users.id");
+                restoredUserIds.add(id);
+                jdbc.update(
+                        "INSERT INTO app_users (id, full_name, email, password_hash, phone, country, city, date_of_birth, " +
+                        "enabled, email_verified, created_at, updated_at, last_login_at, privacy_consent_at, privacy_policy_version) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        pUuid(id), pStr(r.get("full_name")), pStr(r.get("email")), pStr(r.get("password_hash")),
+                        pStr(r.get("phone")), pStr(r.get("country")), pStr(r.get("city")), pDate(r.get("date_of_birth")),
+                        pBool(r.get("enabled"), true), pBool(r.get("email_verified"), false),
+                        pTsOrNow(r.get("created_at")), pTsOrNow(r.get("updated_at")), pTs(r.get("last_login_at")),
+                        pTs(r.get("privacy_consent_at")), pStr(r.get("privacy_policy_version"))
+                );
+            }
 
-        for (Map<String, Object> r : tables.get("specialties")) {
-            jdbc.update(
-                    "INSERT INTO specialties (id, name, slug, description, active, display_order, created_at, updated_at) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                    pUuid(reqUuid(r.get("id"), "specialties.id")), pStr(r.get("name")), pStr(r.get("slug")),
-                    pStr(r.get("description")), pBool(r.get("active"), true), pInt(r.get("display_order"), 0),
-                    pTsOrNow(r.get("created_at")), pTsOrNow(r.get("updated_at"))
-            );
-        }
+            for (Map<String, Object> r : tables.get("user_roles")) {
+                jdbc.update(
+                        "INSERT INTO user_roles (user_id, role) VALUES (?, ?) ON CONFLICT DO NOTHING",
+                        pUuid(reqUuid(r.get("user_id"), "user_roles.user_id")), pStr(r.get("role"))
+                );
+            }
 
-        for (Map<String, Object> r : tables.get("hospitals")) {
-            jdbc.update(
-                    "INSERT INTO hospitals (id, name, address, city, state, country, established_year, bed_count, phone, " +
-                    "image_url, specialities_summary, overview, website_url, public_contact_email, accreditation, " +
-                    "international_patient_desk, partnership_status, permission_to_publish, published, created_at, updated_at) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    pUuid(reqUuid(r.get("id"), "hospitals.id")), pStr(r.get("name")), pStr(r.get("address")),
-                    pStr(r.get("city")), pStr(r.get("state")), pStrOr(r.get("country"), "India"),
-                    pInt(r.get("established_year"), null), pInt(r.get("bed_count"), null), pStr(r.get("phone")),
-                    pStr(r.get("image_url")), pStr(r.get("specialities_summary")), pStr(r.get("overview")),
-                    pStr(r.get("website_url")), pStr(r.get("public_contact_email")), pStr(r.get("accreditation")),
-                    pBool(r.get("international_patient_desk"), false), pStrOr(r.get("partnership_status"), "PARTNER"),
-                    pBool(r.get("permission_to_publish"), false), pBool(r.get("published"), false),
-                    pTsOrNow(r.get("created_at")), pTsOrNow(r.get("updated_at"))
-            );
-        }
+            for (Map<String, Object> r : tables.get("specialties")) {
+                jdbc.update(
+                        "INSERT INTO specialties (id, name, slug, description, active, display_order, created_at, updated_at) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                        pUuid(reqUuid(r.get("id"), "specialties.id")), pStr(r.get("name")), pStr(r.get("slug")),
+                        pStr(r.get("description")), pBool(r.get("active"), true), pInt(r.get("display_order"), 0),
+                        pTsOrNow(r.get("created_at")), pTsOrNow(r.get("updated_at"))
+                );
+            }
 
-        for (Map<String, Object> r : tables.get("doctors")) {
-            jdbc.update(
-                    "INSERT INTO doctors (id, full_name, qualifications, specialty_id, hospital_id, registration_number, " +
-                    "experience_years, languages, official_profile_url, image_url, biography, verification_status, " +
-                    "permission_to_publish, published, created_at, updated_at) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    pUuid(reqUuid(r.get("id"), "doctors.id")), pStr(r.get("full_name")), pStr(r.get("qualifications")),
-                    pUuid(optUuid(r.get("specialty_id"))), pUuid(optUuid(r.get("hospital_id"))),
-                    pStr(r.get("registration_number")), pInt(r.get("experience_years"), null), pStr(r.get("languages")),
-                    pStr(r.get("official_profile_url")), pStr(r.get("image_url")), pStr(r.get("biography")),
-                    pStrOr(r.get("verification_status"), "UNVERIFIED"), pBool(r.get("permission_to_publish"), false),
-                    pBool(r.get("published"), false), pTsOrNow(r.get("created_at")), pTsOrNow(r.get("updated_at"))
-            );
-        }
+            for (Map<String, Object> r : tables.get("hospitals")) {
+                jdbc.update(
+                        "INSERT INTO hospitals (id, name, address, city, state, country, established_year, bed_count, phone, " +
+                        "image_url, specialities_summary, overview, website_url, public_contact_email, accreditation, " +
+                        "international_patient_desk, partnership_status, permission_to_publish, published, created_at, updated_at) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        pUuid(reqUuid(r.get("id"), "hospitals.id")), pStr(r.get("name")), pStr(r.get("address")),
+                        pStr(r.get("city")), pStr(r.get("state")), pStrOr(r.get("country"), "India"),
+                        pInt(r.get("established_year"), null), pInt(r.get("bed_count"), null), pStr(r.get("phone")),
+                        pStr(r.get("image_url")), pStr(r.get("specialities_summary")), pStr(r.get("overview")),
+                        pStr(r.get("website_url")), pStr(r.get("public_contact_email")), pStr(r.get("accreditation")),
+                        pBool(r.get("international_patient_desk"), false), pStrOr(r.get("partnership_status"), "PARTNER"),
+                        pBool(r.get("permission_to_publish"), false), pBool(r.get("published"), false),
+                        pTsOrNow(r.get("created_at")), pTsOrNow(r.get("updated_at"))
+                );
+            }
 
-        for (Map<String, Object> r : tables.get("navigation_items")) {
-            jdbc.update(
-                    "INSERT INTO navigation_items (id, nav_key, label, description, href, visible, external, sort_order, created_at, updated_at) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    pUuid(reqUuid(r.get("id"), "navigation_items.id")), pStr(r.get("nav_key")), pStr(r.get("label")),
-                    pStr(r.get("description")), pStr(r.get("href")), pBool(r.get("visible"), true),
-                    pBool(r.get("external"), false), pInt(r.get("sort_order"), 0),
-                    pTsOrNow(r.get("created_at")), pTsOrNow(r.get("updated_at"))
-            );
-        }
+            for (Map<String, Object> r : tables.get("doctors")) {
+                jdbc.update(
+                        "INSERT INTO doctors (id, full_name, qualifications, specialty_id, hospital_id, registration_number, " +
+                        "experience_years, languages, official_profile_url, image_url, biography, verification_status, " +
+                        "permission_to_publish, published, created_at, updated_at) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        pUuid(reqUuid(r.get("id"), "doctors.id")), pStr(r.get("full_name")), pStr(r.get("qualifications")),
+                        pUuid(optUuid(r.get("specialty_id"))), pUuid(optUuid(r.get("hospital_id"))),
+                        pStr(r.get("registration_number")), pInt(r.get("experience_years"), null), pStr(r.get("languages")),
+                        pStr(r.get("official_profile_url")), pStr(r.get("image_url")), pStr(r.get("biography")),
+                        pStrOr(r.get("verification_status"), "UNVERIFIED"), pBool(r.get("permission_to_publish"), false),
+                        pBool(r.get("published"), false), pTsOrNow(r.get("created_at")), pTsOrNow(r.get("updated_at"))
+                );
+            }
 
-        for (Map<String, Object> r : tables.get("content_pages")) {
-            jdbc.update(
-                    "INSERT INTO content_pages (id, slug, title, excerpt, content_markdown, seo_title, seo_description, " +
-                    "published, updated_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    pUuid(reqUuid(r.get("id"), "content_pages.id")), pStr(r.get("slug")), pStr(r.get("title")),
-                    pStr(r.get("excerpt")), pStrOr(r.get("content_markdown"), ""), pStr(r.get("seo_title")),
-                    pStr(r.get("seo_description")), pBool(r.get("published"), false), pUuid(optUuid(r.get("updated_by"))),
-                    pTsOrNow(r.get("created_at")), pTsOrNow(r.get("updated_at"))
-            );
-        }
+            for (Map<String, Object> r : tables.get("navigation_items")) {
+                jdbc.update(
+                        "INSERT INTO navigation_items (id, nav_key, label, description, href, visible, external, sort_order, created_at, updated_at) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        pUuid(reqUuid(r.get("id"), "navigation_items.id")), pStr(r.get("nav_key")), pStr(r.get("label")),
+                        pStr(r.get("description")), pStr(r.get("href")), pBool(r.get("visible"), true),
+                        pBool(r.get("external"), false), pInt(r.get("sort_order"), 0),
+                        pTsOrNow(r.get("created_at")), pTsOrNow(r.get("updated_at"))
+                );
+            }
 
-        for (Map<String, Object> r : tables.get("service_requests")) {
-            jdbc.update(
-                    "INSERT INTO service_requests (id, reference_no, customer_id, created_by, assigned_to, contact_name, " +
-                    "contact_email, contact_phone, contact_location, service_type, subject, description, details_json, " +
-                    "status, priority, follow_up_date, source_page, consent_granted, consent_policy_version, consent_purpose, " +
-                    "consented_at, internal_note, created_at, updated_at, closed_at) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    pUuid(reqUuid(r.get("id"), "service_requests.id")), pStr(r.get("reference_no")),
-                    pUuid(optUuid(r.get("customer_id"))), pUuid(optUuid(r.get("created_by"))), pUuid(optUuid(r.get("assigned_to"))),
-                    pStr(r.get("contact_name")), pStr(r.get("contact_email")), pStr(r.get("contact_phone")),
-                    pStr(r.get("contact_location")), pStr(r.get("service_type")), pStr(r.get("subject")),
-                    pStr(r.get("description")), pStr(r.get("details_json")), pStrOr(r.get("status"), "NEW"),
-                    pStrOr(r.get("priority"), "NORMAL"), pDate(r.get("follow_up_date")), pStr(r.get("source_page")),
-                    pBool(r.get("consent_granted"), false), pStr(r.get("consent_policy_version")), pStr(r.get("consent_purpose")),
-                    pTs(r.get("consented_at")), pStr(r.get("internal_note")),
-                    pTsOrNow(r.get("created_at")), pTsOrNow(r.get("updated_at")), pTs(r.get("closed_at"))
-            );
-        }
+            for (Map<String, Object> r : tables.get("content_pages")) {
+                jdbc.update(
+                        "INSERT INTO content_pages (id, slug, title, excerpt, content_markdown, seo_title, seo_description, " +
+                        "published, updated_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        pUuid(reqUuid(r.get("id"), "content_pages.id")), pStr(r.get("slug")), pStr(r.get("title")),
+                        pStr(r.get("excerpt")), pStrOr(r.get("content_markdown"), ""), pStr(r.get("seo_title")),
+                        pStr(r.get("seo_description")), pBool(r.get("published"), false), pUuid(optUuid(r.get("updated_by"))),
+                        pTsOrNow(r.get("created_at")), pTsOrNow(r.get("updated_at"))
+                );
+            }
 
-        for (Map<String, Object> r : tables.get("request_notes")) {
-            jdbc.update(
-                    "INSERT INTO request_notes (id, request_id, author_id, note, customer_visible, created_at) " +
-                    "VALUES (?, ?, ?, ?, ?, ?)",
-                    pUuid(reqUuid(r.get("id"), "request_notes.id")), pUuid(reqUuid(r.get("request_id"), "request_notes.request_id")),
-                    pUuid(optUuid(r.get("author_id"))), pStr(r.get("note")), pBool(r.get("customer_visible"), false),
-                    pTsOrNow(r.get("created_at"))
-            );
-        }
+            for (Map<String, Object> r : tables.get("service_requests")) {
+                jdbc.update(
+                        "INSERT INTO service_requests (id, reference_no, customer_id, created_by, assigned_to, contact_name, " +
+                        "contact_email, contact_phone, contact_location, service_type, subject, description, details_json, " +
+                        "status, priority, follow_up_date, source_page, consent_granted, consent_policy_version, consent_purpose, " +
+                        "consented_at, internal_note, created_at, updated_at, closed_at) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        pUuid(reqUuid(r.get("id"), "service_requests.id")), pStr(r.get("reference_no")),
+                        pUuid(optUuid(r.get("customer_id"))), pUuid(optUuid(r.get("created_by"))), pUuid(optUuid(r.get("assigned_to"))),
+                        pStr(r.get("contact_name")), pStr(r.get("contact_email")), pStr(r.get("contact_phone")),
+                        pStr(r.get("contact_location")), pStr(r.get("service_type")), pStr(r.get("subject")),
+                        pStr(r.get("description")), pStr(r.get("details_json")), pStrOr(r.get("status"), "NEW"),
+                        pStrOr(r.get("priority"), "NORMAL"), pDate(r.get("follow_up_date")), pStr(r.get("source_page")),
+                        pBool(r.get("consent_granted"), false), pStr(r.get("consent_policy_version")), pStr(r.get("consent_purpose")),
+                        pTs(r.get("consented_at")), pStr(r.get("internal_note")),
+                        pTsOrNow(r.get("created_at")), pTsOrNow(r.get("updated_at")), pTs(r.get("closed_at"))
+                );
+            }
 
-        for (Map<String, Object> r : tables.get("email_logs")) {
-            jdbc.update(
-                    "INSERT INTO email_logs (id, request_id, sent_by, recipient, subject, body_preview, status, error_message, sent_at) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    pUuid(reqUuid(r.get("id"), "email_logs.id")), pUuid(optUuid(r.get("request_id"))),
-                    pUuid(optUuid(r.get("sent_by"))), pStr(r.get("recipient")), pStr(r.get("subject")),
-                    pStr(r.get("body_preview")), pStrOr(r.get("status"), "SENT"), pStr(r.get("error_message")),
-                    pTsOrNow(r.get("sent_at"))
-            );
-        }
+            for (Map<String, Object> r : tables.get("request_notes")) {
+                jdbc.update(
+                        "INSERT INTO request_notes (id, request_id, author_id, note, customer_visible, created_at) " +
+                        "VALUES (?, ?, ?, ?, ?, ?)",
+                        pUuid(reqUuid(r.get("id"), "request_notes.id")), pUuid(reqUuid(r.get("request_id"), "request_notes.request_id")),
+                        pUuid(optUuid(r.get("author_id"))), pStr(r.get("note")), pBool(r.get("customer_visible"), false),
+                        pTsOrNow(r.get("created_at"))
+                );
+            }
 
-        for (Map<String, Object> r : tables.get("audit_logs")) {
-            jdbc.update(
-                    "INSERT INTO audit_logs (id, actor_id, action, entity_type, entity_id, ip_address, details, created_at) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                    pUuid(reqUuid(r.get("id"), "audit_logs.id")), pUuid(optUuid(r.get("actor_id"))),
-                    pStr(r.get("action")), pStr(r.get("entity_type")), pStr(r.get("entity_id")),
-                    pStr(r.get("ip_address")), pStr(r.get("details")), pTsOrNow(r.get("created_at"))
-            );
-        }
+            for (Map<String, Object> r : tables.get("email_logs")) {
+                jdbc.update(
+                        "INSERT INTO email_logs (id, request_id, sent_by, recipient, subject, body_preview, status, error_message, sent_at) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        pUuid(reqUuid(r.get("id"), "email_logs.id")), pUuid(optUuid(r.get("request_id"))),
+                        pUuid(optUuid(r.get("sent_by"))), pStr(r.get("recipient")), pStr(r.get("subject")),
+                        pStr(r.get("body_preview")), pStrOr(r.get("status"), "SENT"), pStr(r.get("error_message")),
+                        pTsOrNow(r.get("sent_at"))
+                );
+            }
 
-        for (Map<String, Object> r : tables.get("analytics_events")) {
-            jdbc.update(
-                    "INSERT INTO analytics_events (id, event_name, page_path, session_key_hash, created_at) " +
-                    "VALUES (?, ?, ?, ?, ?)",
-                    pUuid(reqUuid(r.get("id"), "analytics_events.id")), pStr(r.get("event_name")),
-                    pStr(r.get("page_path")), pStr(r.get("session_key_hash")), pTsOrNow(r.get("created_at"))
-            );
-        }
+            for (Map<String, Object> r : tables.get("audit_logs")) {
+                jdbc.update(
+                        "INSERT INTO audit_logs (id, actor_id, action, entity_type, entity_id, ip_address, details, created_at) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                        pUuid(reqUuid(r.get("id"), "audit_logs.id")), pUuid(optUuid(r.get("actor_id"))),
+                        pStr(r.get("action")), pStr(r.get("entity_type")), pStr(r.get("entity_id")),
+                        pStr(r.get("ip_address")), pStr(r.get("details")), pTsOrNow(r.get("created_at"))
+                );
+            }
 
-        // 3. Restore binary media assets into PostgreSQL (and mirror to local disk)
-        Map<String, Map<String, Object>> mediaMetaByName = new HashMap<>();
-        for (Map<String, Object> m : tables.get("media_assets")) {
-            String fn = strOrNull(m.get("filename"));
-            if (fn != null) mediaMetaByName.put(fn, m);
-        }
+            for (Map<String, Object> r : tables.get("analytics_events")) {
+                jdbc.update(
+                        "INSERT INTO analytics_events (id, event_name, page_path, session_key_hash, created_at) " +
+                        "VALUES (?, ?, ?, ?, ?)",
+                        pUuid(reqUuid(r.get("id"), "analytics_events.id")), pStr(r.get("event_name")),
+                        pStr(r.get("page_path")), pStr(r.get("session_key_hash")), pTsOrNow(r.get("created_at"))
+                );
+            }
 
-        int restoredMedia = 0;
-        for (Map.Entry<String, byte[]> entry : parsed.mediaFiles().entrySet()) {
-            String fn = entry.getKey();
-            byte[] data = entry.getValue();
-            Map<String, Object> meta = mediaMetaByName.get(fn);
-            String mime = meta != null && strOrNull(meta.get("content_type")) != null
-                    ? strOrNull(meta.get("content_type"))
-                    : guessMime(fn);
-            Object createdObj = meta == null ? null : meta.get("created_at");
+            // Pass 2: Stream binary media/* entries one by one from the temp zip straight into PostgreSQL
+            Map<String, Map<String, Object>> mediaMetaByName = new HashMap<>();
+            for (Map<String, Object> m : tables.get("media_assets")) {
+                String fn = strOrNull(m.get("filename"));
+                if (fn != null) mediaMetaByName.put(fn, m);
+            }
 
-            jdbc.update(
-                    "INSERT INTO media_assets (filename, content_type, size_bytes, data, created_at) VALUES (?, ?, ?, ?, ?)",
-                    pStr(fn), pStr(mime), pLong((long) data.length), pBytes(data), pTsOrNow(createdObj)
-            );
-            restoredMedia++;
+            int restoredMedia = 0;
+            try (ZipInputStream zis = new ZipInputStream(new BufferedInputStream(Files.newInputStream(tempZip)), StandardCharsets.UTF_8)) {
+                ZipEntry entry;
+                while ((entry = zis.getNextEntry()) != null) {
+                    if (entry.isDirectory()) continue;
+                    String name = entry.getName();
+                    if (name == null || !name.startsWith("media/")) continue;
+                    String fn = name.substring("media/".length());
+                    if (!SAFE_MEDIA_FILENAME.matcher(fn).matches()) continue;
 
-            if (mediaRoot != null) {
-                try {
-                    Path target = mediaRoot.resolve(fn).normalize();
-                    if (target.startsWith(mediaRoot)) {
-                        Files.write(target, data, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+                    byte[] data = readEntryBytes(zis);
+                    Map<String, Object> meta = mediaMetaByName.get(fn);
+                    String mime = meta != null && strOrNull(meta.get("content_type")) != null
+                            ? strOrNull(meta.get("content_type"))
+                            : guessMime(fn);
+                    Object createdObj = meta == null ? null : meta.get("created_at");
+
+                    jdbc.update(
+                            "INSERT INTO media_assets (filename, content_type, size_bytes, data, created_at) VALUES (?, ?, ?, ?, ?)",
+                            pStr(fn), pStr(mime), pLong((long) data.length), pBytes(data), pTsOrNow(createdObj)
+                    );
+                    restoredMedia++;
+
+                    if (mediaRoot != null) {
+                        try {
+                            Path target = mediaRoot.resolve(fn).normalize();
+                            if (target.startsWith(mediaRoot)) {
+                                Files.write(target, data, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+                            }
+                        } catch (Exception ignored) {
+                            // Disk mirror is best-effort; PostgreSQL is authoritative
+                        }
                     }
-                } catch (Exception ignored) {
-                    // Disk mirror is best-effort; PostgreSQL is authoritative
+                }
+            }
+
+            UUID safeActor = (actorId != null && restoredUserIds.contains(actorId)) ? actorId : null;
+            audit.record(safeActor, "SYSTEM_BACKUP_RESTORED", "SYSTEM", file.getOriginalFilename(), ip,
+                    "Restored " + tables.get("service_requests").size() + " leads, "
+                            + tables.get("hospitals").size() + " hospitals, "
+                            + tables.get("doctors").size() + " doctors, " + restoredMedia + " photos");
+
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("message", "Full backup restored cleanly. All data and photos are now live.");
+            result.put("restoredAt", Instant.now());
+            result.put("restoredCounts", parsed.counts());
+            result.put("restoredMediaFiles", restoredMedia);
+            return result;
+        } catch (ResponseStatusException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            log.error("Backup restore failed", ex);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Restore failed (database rolled back safely): " + ex.getMessage());
+        } finally {
+            if (tempZip != null) {
+                try {
+                    Files.deleteIfExists(tempZip);
+                } catch (IOException ignored) {
+                    // temp file cleanup
                 }
             }
         }
-
-        UUID safeActor = (actorId != null && restoredUserIds.contains(actorId)) ? actorId : null;
-        audit.record(safeActor, "SYSTEM_BACKUP_RESTORED", "SYSTEM", file.getOriginalFilename(), ip,
-                "Restored " + tables.get("service_requests").size() + " leads, "
-                        + tables.get("hospitals").size() + " hospitals, "
-                        + tables.get("doctors").size() + " doctors, " + restoredMedia + " photos");
-
-        Map<String, Object> result = new LinkedHashMap<>();
-        result.put("message", "Full backup restored cleanly. All data and photos are now live.");
-        result.put("restoredAt", Instant.now());
-        result.put("restoredCounts", parsed.counts());
-        result.put("restoredMediaFiles", restoredMedia);
-        return result;
     }
 
-    private ParsedBackup parseAndValidateZip(MultipartFile file) {
+    private void validateUploadedFile(MultipartFile file) {
         if (file == null || file.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Please choose a Varuna backup .zip file.");
         }
-        if (file.getSize() > props.getBackup().getMaxRestoreBytes()) {
-            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "Backup file exceeds maximum allowed size (50 MB).");
+        long maxBytes = props.getBackup().getMaxRestoreBytes();
+        if (maxBytes > 0 && file.getSize() > maxBytes) {
+            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE,
+                    "Backup file exceeds configured maximum size (" + (maxBytes / (1024 * 1024)) + " MB).");
         }
+    }
 
+    private ParsedBackupMeta scanAndValidateStream(InputStream rawIn) throws IOException {
         byte[] manifestBytes = null;
         byte[] databaseBytes = null;
-        Map<String, byte[]> mediaFiles = new LinkedHashMap<>();
-        long totalUncompressed = 0L;
-        int entryCount = 0;
+        int mediaFileCount = 0;
+        long mediaTotalBytes = 0L;
 
-        try (ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(file.getBytes()), StandardCharsets.UTF_8)) {
+        try (ZipInputStream zis = new ZipInputStream(rawIn, StandardCharsets.UTF_8)) {
             ZipEntry entry;
             while ((entry = zis.getNextEntry()) != null) {
-                entryCount++;
-                if (entryCount > MAX_ZIP_ENTRIES) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Backup archive has too many entries.");
-                }
                 String name = entry.getName();
                 if (name == null || name.contains("..") || name.startsWith("/") || name.startsWith("\\")) {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsafe path detected inside backup archive.");
                 }
                 if (entry.isDirectory()) continue;
 
-                byte[] content = readEntryBounded(zis, MAX_UNCOMPRESSED_BYTES - totalUncompressed);
-                totalUncompressed += content.length;
-
                 if ("manifest.json".equals(name)) {
-                    manifestBytes = content;
+                    manifestBytes = readEntryBytes(zis);
                 } else if ("database.json".equals(name)) {
-                    databaseBytes = content;
+                    databaseBytes = readEntryBytes(zis);
                 } else if (name.startsWith("media/")) {
                     String fn = name.substring("media/".length());
                     if (!SAFE_MEDIA_FILENAME.matcher(fn).matches()) {
                         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unexpected file inside media/: " + fn);
                     }
-                    mediaFiles.put(fn, content);
+                    // Count exact byte size without retaining image bytes in heap RAM
+                    mediaTotalBytes += countEntryBytes(zis);
+                    mediaFileCount++;
                 }
             }
-        } catch (ResponseStatusException ex) {
-            throw ex;
-        } catch (Exception ex) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Could not read backup archive. Make sure it is a valid Varuna .zip backup.");
         }
 
         if (manifestBytes == null || databaseBytes == null) {
@@ -576,10 +627,8 @@ public class BackupService {
         }
 
         List<String> warnings = new ArrayList<>();
-        long mediaTotalBytes = 0L;
-        for (byte[] b : mediaFiles.values()) mediaTotalBytes += b.length;
-        if (tables.get("media_assets").size() != mediaFiles.size()) {
-            warnings.add("Media file count (" + mediaFiles.size() + ") differs from metadata count (" + tables.get("media_assets").size() + ").");
+        if (tables.get("media_assets").size() != mediaFileCount) {
+            warnings.add("Media file count (" + mediaFileCount + ") differs from metadata count (" + tables.get("media_assets").size() + ").");
         }
 
         Map<String, Object> counts = new LinkedHashMap<>();
@@ -594,9 +643,9 @@ public class BackupService {
         counts.put("navigation", tables.get("navigation_items").size());
         counts.put("auditLogs", tables.get("audit_logs").size());
         counts.put("analyticsEvents", tables.get("analytics_events").size());
-        counts.put("mediaAssets", mediaFiles.size());
+        counts.put("mediaAssets", mediaFileCount);
 
-        return new ParsedBackup(manifest, tables, mediaFiles, counts, mediaTotalBytes, checksumVerified, warnings);
+        return new ParsedBackupMeta(manifest, tables, counts, mediaFileCount, mediaTotalBytes, checksumVerified, warnings);
     }
 
     @SuppressWarnings("unchecked")
@@ -611,19 +660,24 @@ public class BackupService {
         return rows;
     }
 
-    private byte[] readEntryBounded(ZipInputStream zis, long remaining) throws IOException {
+    private byte[] readEntryBytes(ZipInputStream zis) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        byte[] buf = new byte[8192];
+        byte[] buf = new byte[16384];
         int len;
-        long total = 0L;
         while ((len = zis.read(buf)) != -1) {
-            total += len;
-            if (total > remaining) {
-                throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "Backup archive exceeds uncompressed safety limit.");
-            }
             out.write(buf, 0, len);
         }
         return out.toByteArray();
+    }
+
+    private long countEntryBytes(ZipInputStream zis) throws IOException {
+        byte[] buf = new byte[16384];
+        long total = 0L;
+        int len;
+        while ((len = zis.read(buf)) != -1) {
+            total += len;
+        }
+        return total;
     }
 
     private List<Map<String, Object>> queryRows(String sql) {
@@ -736,13 +790,11 @@ public class BackupService {
         return pv.getValue() == null ? new SqlParameterValue(Types.TIMESTAMP, Timestamp.from(Instant.now())) : pv;
     }
 
-    public record BackupArchive(String filename, byte[] bytes, Map<String, Object> manifest) {}
-    private record MediaRecord(String filename, String contentType, long sizeBytes, byte[] data, String createdAt) {}
-    private record ParsedBackup(
+    private record ParsedBackupMeta(
             Map<String, Object> manifest,
             Map<String, List<Map<String, Object>>> tables,
-            Map<String, byte[]> mediaFiles,
             Map<String, Object> counts,
+            int mediaFileCount,
             long mediaTotalBytes,
             boolean checksumVerified,
             List<String> warnings

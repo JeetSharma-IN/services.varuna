@@ -3,7 +3,11 @@ package com.varuna.os.backup;
 import com.varuna.os.user.UserEntity;
 import com.varuna.os.user.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.http.*;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -11,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.IOException;
 import java.util.Map;
 
 @RestController
@@ -31,16 +36,19 @@ public class AdminBackupController {
     }
 
     @GetMapping(value = "/download", produces = "application/zip")
-    public ResponseEntity<byte[]> download(@AuthenticationPrincipal Jwt jwt, HttpServletRequest http) {
+    public void download(@AuthenticationPrincipal Jwt jwt,
+                         HttpServletRequest http,
+                         HttpServletResponse response) throws IOException {
         UserEntity actor = find(jwt);
-        BackupService.BackupArchive archive = backupService.createBackupZip(
-                actor.getId(), actor.getEmail(), http.getRemoteAddr(), false);
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.parseMediaType("application/zip"));
-        headers.setContentDisposition(ContentDisposition.attachment().filename(archive.filename()).build());
-        headers.set("X-Backup-Filename", archive.filename());
-        headers.setCacheControl(CacheControl.noStore());
-        return new ResponseEntity<>(archive.bytes(), headers, HttpStatus.OK);
+        String filename = backupService.nextArchiveFilename();
+        response.setStatus(HttpStatus.OK.value());
+        response.setContentType("application/zip");
+        response.setHeader(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(filename).build().toString());
+        response.setHeader("X-Backup-Filename", filename);
+        response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+        backupService.writeBackupZipToStream(
+                response.getOutputStream(), filename, actor.getId(), actor.getEmail(), http.getRemoteAddr(), false);
+        response.flushBuffer();
     }
 
     @PostMapping(value = "/inspect", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

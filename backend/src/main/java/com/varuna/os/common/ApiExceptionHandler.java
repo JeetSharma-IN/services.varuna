@@ -57,7 +57,7 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     ResponseEntity<?> fileTooLarge() {
-        return response(413, "Uploaded file exceeds maximum allowed size (50 MB for backups, 5 MB for images).");
+        return response(413, "Uploaded file exceeded the server upload size limit.");
     }
 
     @ExceptionHandler(Exception.class)

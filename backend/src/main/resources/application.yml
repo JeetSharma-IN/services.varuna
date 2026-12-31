@@ -5,8 +5,9 @@ spring:
     default: local
   servlet:
     multipart:
-      max-file-size: 50MB
-      max-request-size: 55MB
+      max-file-size: -1
+      max-request-size: -1
+      file-size-threshold: 2MB
   jpa:
     open-in-view: false
     hibernate:
@@ -33,6 +34,8 @@ spring:
 server:
   port: ${PORT:8080}
   forward-headers-strategy: framework
+  tomcat:
+    max-swallow-size: -1
   error:
     include-message: never
     include-binding-errors: never
@@ -64,7 +67,7 @@ app:
     max-bytes: 10485760
   backup:
     webhook-token: ${BACKUP_WEBHOOK_TOKEN:}
-    max-restore-bytes: ${BACKUP_MAX_RESTORE_BYTES:52428800}
+    max-restore-bytes: ${BACKUP_MAX_RESTORE_BYTES:-1}
   auth:
     refresh-days: 14
     bootstrap-admin-email: ${BOOTSTRAP_ADMIN_EMAIL:}

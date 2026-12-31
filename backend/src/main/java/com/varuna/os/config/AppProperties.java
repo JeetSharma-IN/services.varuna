@@ -98,7 +98,7 @@ public class AppProperties {
 
     public static class Backup {
         private String webhookToken = "";
-        private long maxRestoreBytes = 52428800L;
+        private long maxRestoreBytes = -1L;
         public String getWebhookToken() { return webhookToken; }
         public void setWebhookToken(String v) { webhookToken = v; }
         public long getMaxRestoreBytes() { return maxRestoreBytes; }
