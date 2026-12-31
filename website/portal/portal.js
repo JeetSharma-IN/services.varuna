@@ -2092,7 +2092,12 @@ Varuna Coordination Desk`
       const lastBackup = data.lastBackupAt ? new Date(data.lastBackupAt) : null;
       const daysSince = lastBackup ? Math.floor((Date.now() - lastBackup.getTime()) / 86400000) : null;
 
-      if (!lastBackup) {
+      const missingMedia = Array.isArray(data.missingMedia) ? data.missingMedia : [];
+      if (missingMedia.length > 0) {
+        const names = missingMedia.map(m => `${m.type}: ${m.name}`).join(', ');
+        banner.className = 'backup-banner is-warn';
+        banner.textContent = `⚠ ${missingMedia.length} photo(s) missing from database storage (${names}) — likely uploaded before Patch 11. Re-upload their photo in Hospitals & Doctors so it is included in backups.`;
+      } else if (!lastBackup) {
         banner.className = 'backup-banner is-warn';
         banner.textContent = '⚠ No backup has been downloaded yet. Click "Download Full Backup (.zip)" now to save your first offline snapshot.';
       } else if (daysSince >= 7) {
@@ -2100,7 +2105,7 @@ Varuna Coordination Desk`
         banner.textContent = `⚠ Last backup was ${daysSince} day(s) ago (${lastBackup.toLocaleString()}). Download a fresh snapshot today.`;
       } else {
         banner.className = 'backup-banner is-ok';
-        banner.textContent = `✓ Backups healthy — last snapshot saved on ${lastBackup.toLocaleString()}${data.scheduledWebhookConfigured ? ' · Automated webhook active' : ''}.`;
+        banner.textContent = `✓ Backups healthy — all records & photos verified. Last snapshot: ${lastBackup.toLocaleString()}${data.scheduledWebhookConfigured ? ' · Automated webhook active' : ''}.`;
       }
 
       const items = [

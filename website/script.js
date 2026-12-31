@@ -1597,173 +1597,60 @@
 
     const links = $$('.side-rail-link', rail);
     const hashLinks = links.filter(a => (a.getAttribute('href') || '').startsWith('#'));
-    const autoToggleBtn = $('[data-side-rail-toggle]', rail);
-    const head = $('.side-rail-head', rail);
+    const closeBtn = $('[data-side-rail-close]', rail);
 
-    const MENU_SVG = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.2h11M2.5 8h8.5M2.5 11.8h11"/></svg>';
-    const CARET_SVG = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg>';
-    const BOLT_SVG = '<svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M9.5 1L3 9.2h4.2L6.5 15 13 6.8H8.8L9.5 1z"/></svg>';
-    const CLOSE_SVG = '<svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+    const MENU_SVG = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.2h11M2.5 8h8.5M2.5 11.8h11"/></svg>';
+    const CARET_SVG = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg>';
 
-    // Upgrade bottom-left trigger pill with crisp aligned SVG icons + live section label
     const triggerIcon = document.createElement('span');
     triggerIcon.className = 'side-rail-trigger-icon';
     triggerIcon.innerHTML = MENU_SVG;
 
     const triggerLabel = document.createElement('span');
     triggerLabel.className = 'side-rail-trigger-label';
-    triggerLabel.textContent = 'On this page';
+    triggerLabel.textContent = 'Sections';
 
     const triggerCaret = document.createElement('span');
     triggerCaret.className = 'side-rail-trigger-caret';
     triggerCaret.innerHTML = CARET_SVG;
 
     triggerBtn.replaceChildren(triggerIcon, triggerLabel, triggerCaret);
-    triggerBtn.setAttribute('aria-label', 'Toggle on-this-page navigation dock');
+    triggerBtn.setAttribute('aria-label', 'Open page section menu');
 
-    // Ensure header has both the Auto toggle and a dedicated Close (X) button
-    let closeBtn = $('[data-side-rail-close]', rail);
-    if (head && autoToggleBtn && !closeBtn) {
-      const actions = document.createElement('div');
-      actions.className = 'side-rail-head-actions';
-      closeBtn = document.createElement('button');
-      closeBtn.type = 'button';
-      closeBtn.className = 'side-rail-close';
-      closeBtn.setAttribute('data-side-rail-close', '');
-      closeBtn.setAttribute('aria-label', 'Close on-this-page menu');
-      closeBtn.title = 'Close menu';
-      closeBtn.innerHTML = CLOSE_SVG;
-      head.appendChild(actions);
-      actions.append(autoToggleBtn, closeBtn);
-    }
-
-    const AUTO_KEY = 'varuna-dock-auto';
-    let autoOpen = true;
-    try {
-      const saved = localStorage.getItem(AUTO_KEY);
-      if (saved === 'off') autoOpen = false;
-    } catch {}
-
-    let isPinnedOpen = false;
-    let isHovered = false;
-    let autoCloseTimer = 0;
-    let suppressAutoUntil = 0;
-    let mobileHintPlayed = false;
-
-    function syncAutoToggleUI() {
-      if (!autoToggleBtn) return;
-      autoToggleBtn.setAttribute('aria-pressed', String(autoOpen));
-      autoToggleBtn.setAttribute('aria-label', autoOpen ? 'Turn off auto-open on scroll' : 'Turn on auto-open on scroll');
-      autoToggleBtn.title = autoOpen ? 'Auto-opens while scrolling (click to turn off)' : 'Auto-open off (click to enable)';
-      const iconEl = $('[data-rail-icon]', autoToggleBtn);
-      const labelEl = $('[data-rail-mode-label]', autoToggleBtn);
-      if (iconEl) iconEl.innerHTML = BOLT_SVG;
-      if (labelEl) labelEl.textContent = autoOpen ? 'Auto' : 'Off';
-    }
-
-    function setOpen(open, pinned = false) {
-      window.clearTimeout(autoCloseTimer);
-      isPinnedOpen = open ? pinned : false;
+    function setOpen(open) {
       rail.classList.toggle('is-open', open);
       triggerBtn.setAttribute('aria-expanded', String(open));
     }
 
-    function scheduleAutoHide(delayMs = 2400) {
-      window.clearTimeout(autoCloseTimer);
-      autoCloseTimer = window.setTimeout(() => {
-        if (!isHovered && !isPinnedOpen) {
-          setOpen(false, false);
-        }
-      }, delayMs);
-    }
-
-    function handleScrollPeek() {
-      if (!autoOpen || isProgrammaticScroll) return;
-      const now = Date.now();
-      if (now < suppressAutoUntil) return;
-      const y = window.scrollY || window.pageYOffset;
-      if (y < 90) return;
-
-      // On small mobile screens, gently highlight the pill instead of covering the viewport
-      if (window.innerWidth < 900) {
-        if (!mobileHintPlayed) {
-          mobileHintPlayed = true;
-          triggerBtn.classList.add('is-hint');
-          window.setTimeout(() => triggerBtn.classList.remove('is-hint'), 1200);
-        }
-        return;
-      }
-
-      if (!rail.classList.contains('is-open')) {
-        setOpen(true, false);
-      }
-      if (!isPinnedOpen) {
-        scheduleAutoHide(2400);
-      }
-    }
-
-    rail.addEventListener('mouseenter', () => {
-      isHovered = true;
-      window.clearTimeout(autoCloseTimer);
-    });
-
-    rail.addEventListener('mouseleave', () => {
-      isHovered = false;
-      if (rail.classList.contains('is-open') && !isPinnedOpen) {
-        scheduleAutoHide(1100);
-      }
-    });
-
     triggerBtn.addEventListener('click', ev => {
       ev.stopPropagation();
-      const willOpen = !rail.classList.contains('is-open') || !isPinnedOpen;
-      if (rail.classList.contains('is-open') && isPinnedOpen) {
-        suppressAutoUntil = Date.now() + 5000;
-        setOpen(false, false);
-      } else {
-        setOpen(willOpen, true);
-      }
-    });
-
-    autoToggleBtn?.addEventListener('click', ev => {
-      ev.stopPropagation();
-      autoOpen = !autoOpen;
-      try { localStorage.setItem(AUTO_KEY, autoOpen ? 'on' : 'off'); } catch {}
-      syncAutoToggleUI();
-      if (!autoOpen && !isPinnedOpen) {
-        setOpen(false, false);
-      }
+      setOpen(!rail.classList.contains('is-open'));
     });
 
     closeBtn?.addEventListener('click', ev => {
       ev.stopPropagation();
-      // Pause auto-open for 12s after an explicit close so scrolling doesn't fight the user
-      suppressAutoUntil = Date.now() + 12000;
-      setOpen(false, false);
+      setOpen(false);
       triggerBtn.focus();
     });
 
     document.addEventListener('click', ev => {
       if (rail.classList.contains('is-open') && !rail.contains(ev.target) && !triggerBtn.contains(ev.target)) {
-        setOpen(false, false);
+        setOpen(false);
       }
     });
 
     window.addEventListener('keydown', ev => {
       if (ev.key === 'Escape' && rail.classList.contains('is-open')) {
-        suppressAutoUntil = Date.now() + 8000;
-        setOpen(false, false);
+        setOpen(false);
         triggerBtn.focus();
       }
     });
-
-    syncAutoToggleUI();
 
     function setActiveLink(activeLink) {
       if (!activeLink) return;
       links.forEach(l => l.classList.toggle('is-active', l === activeLink));
       const text = ($('.side-rail-text', activeLink)?.textContent || activeLink.getAttribute('title') || '').trim();
-      triggerLabel.textContent = text ? `On this page · ${text}` : 'On this page';
+      triggerLabel.textContent = text || 'Sections';
     }
 
     // Smooth jump + optional Care Explorer tab activation (Hospitals / Doctors / Specialities / Cost Guide)
@@ -1780,8 +1667,7 @@
         }
 
         setActiveLink(link);
-        suppressAutoUntil = Date.now() + 1800;
-        setOpen(false, false);
+        setOpen(false);
 
         window.requestAnimationFrame(() => {
           const top = target.getBoundingClientRect().top + window.scrollY - 104;
@@ -1790,12 +1676,11 @@
       });
     });
 
-    // External page links inside the menu close it cleanly before navigation
     links.filter(a => !(a.getAttribute('href') || '').startsWith('#')).forEach(link => {
-      link.addEventListener('click', () => setOpen(false, false));
+      link.addEventListener('click', () => setOpen(false));
     });
 
-    // Accurate document-relative scroll-spy using getBoundingClientRect()
+    // Lightweight scroll-spy updates only the tiny pill label (never opens the menu)
     const uniqueTargets = [];
     const seen = new Set();
     hashLinks.forEach(link => {
@@ -1829,19 +1714,12 @@
       if (match) setActiveLink(match);
     }
 
-    // Keep active label synced when user clicks Care Explorer tabs directly
     $$('[data-care-tab]').forEach(tabBtn => {
       tabBtn.addEventListener('click', () => window.requestAnimationFrame(syncActiveByScroll));
     });
 
     let rafId = 0;
-    let lastScrollY = window.scrollY || window.pageYOffset;
     window.addEventListener('scroll', () => {
-      const currentY = window.scrollY || window.pageYOffset;
-      if (Math.abs(currentY - lastScrollY) > 6) {
-        handleScrollPeek();
-        lastScrollY = currentY;
-      }
       if (rafId) return;
       rafId = window.requestAnimationFrame(() => {
         rafId = 0;
