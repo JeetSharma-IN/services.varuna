@@ -20,7 +20,7 @@ public final class UserDtos {
 
     public record UpdateProfileRequest(
             @NotBlank @Size(max = 120) String fullName,
-            @Size(max = 32) @Pattern(regexp = "^$|^\\+?[0-9][0-9\\s\\-()]{5,30}$", message = "Enter a valid phone number using digits only.") String phone,
+            @Size(max = 32) @Pattern(regexp = "^$|^\\+?[0-9(][0-9\\s\\-()]{5,30}$", message = "Enter a valid phone number using digits only.") String phone,
             @Size(max = 100) String country,
             @Size(max = 100) String city,
             LocalDate dateOfBirth

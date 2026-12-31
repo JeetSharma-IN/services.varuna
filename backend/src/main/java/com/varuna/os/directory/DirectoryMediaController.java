@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
 public class DirectoryMediaController {
     private static final Logger log = LoggerFactory.getLogger(DirectoryMediaController.class);
     private static final long MAX_IMAGE_BYTES = 5L * 1024L * 1024L;
-    private static final Pattern SAFE_FILENAME = Pattern.compile("^[a-f0-9-]{36}\.(jpg|png|webp)$");
+    private static final Pattern SAFE_FILENAME = Pattern.compile("^[a-f0-9-]{36}\\.(jpg|png|webp)$");
 
     private final Path mediaRoot;
     private final JdbcTemplate jdbc;

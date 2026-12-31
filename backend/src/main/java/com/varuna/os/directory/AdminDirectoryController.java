@@ -27,9 +27,9 @@ import java.util.UUID;
 @RequestMapping("/api/v1/admin")
 public class AdminDirectoryController {
     private static final java.util.regex.Pattern LOCAL_MEDIA_PATH =
-            java.util.regex.Pattern.compile("^/api/v1/public/media/[a-f0-9-]{36}\.(jpg|png|webp)$");
+            java.util.regex.Pattern.compile("^/api/v1/public/media/[a-f0-9-]{36}\\.(jpg|png|webp)$");
     private static final java.util.regex.Pattern EMBEDDED_MEDIA_PATH =
-            java.util.regex.Pattern.compile("(/api/v1/public/media/[a-f0-9-]{36}\.(jpg|png|webp))$");
+            java.util.regex.Pattern.compile("(/api/v1/public/media/[a-f0-9-]{36}\\.(jpg|png|webp))$");
 
     private final HospitalRepository hospitals;
     private final DoctorRepository doctors;
@@ -310,7 +310,7 @@ public class AdminDirectoryController {
             @Size(max = 100) String country,
             @Min(1800) @Max(2030) Integer establishedYear,
             @Min(1) @Max(20000) Integer bedCount,
-            @Size(max = 40) @Pattern(regexp = "^$|^\+?[0-9][0-9\s\-()]{5,34}$", message = "Phone must contain digits only (optional +, spaces, or hyphens).") String phone,
+            @Size(max = 40) @Pattern(regexp = "^$|^\\+?[0-9(][0-9\\s\\-()]{5,34}$", message = "Phone must contain digits only (optional +, spaces, or hyphens).") String phone,
             @Size(max = 500) String imageUrl,
             @Size(max = 500) String specialitiesSummary,
             @Size(max = 5000) String overview,
