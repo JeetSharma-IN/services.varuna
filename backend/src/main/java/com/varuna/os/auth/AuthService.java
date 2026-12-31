@@ -17,11 +17,16 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.Locale;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class AuthService {
     private static final String VERIFY = "EMAIL_VERIFY";
     private static final String RESET = "PASSWORD_RESET";
+    private static final int MAX_FAILED_ATTEMPTS = 5;
+    private static final long LOCKOUT_SECONDS = 900L;
+
     private final UserRepository users;
     private final RefreshSessionRepository refreshSessions;
     private final AccountTokenRepository accountTokens;
@@ -31,6 +36,7 @@ public class AuthService {
     private final AuditService audit;
     private final MailService mail;
     private final SecureRandom random = new SecureRandom();
+    private final ConcurrentHashMap<String, LockState> failedLogins = new ConcurrentHashMap<>();
 
     public AuthService(UserRepository users, RefreshSessionRepository refreshSessions,
                        AccountTokenRepository accountTokens, PasswordEncoder passwordEncoder,
@@ -47,7 +53,7 @@ public class AuthService {
 
     @Transactional
     public UserEntity register(UserDtos.RegisterRequest request) {
-        String email = request.email().trim().toLowerCase();
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
         if (users.existsByEmailIgnoreCase(email)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists.");
         }
@@ -68,18 +74,47 @@ public class AuthService {
 
     @Transactional
     public IssuedTokens login(UserDtos.LoginRequest req, String userAgent, String ip) {
-        UserEntity user = users.findByEmailIgnoreCase(req.email().trim().toLowerCase())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email or password is incorrect."));
-        if (!user.isEnabled() || !passwordEncoder.matches(req.password(), user.getPasswordHash())) {
+        String normalizedEmail = req.email().trim().toLowerCase(Locale.ROOT);
+        Instant now = Instant.now();
+        LockState state = failedLogins.get(normalizedEmail);
+        if (state != null && state.lockedUntil() != null && state.lockedUntil().isAfter(now)) {
+            long minsLeft = Math.max(1L, (state.lockedUntil().getEpochSecond() - now.getEpochSecond() + 59) / 60);
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                    "Too many failed sign-in attempts. Please wait " + minsLeft + " minute(s) and try again.");
+        }
+
+        UserEntity user = users.findByEmailIgnoreCase(normalizedEmail).orElse(null);
+        if (user == null || !user.isEnabled() || !passwordEncoder.matches(req.password(), user.getPasswordHash())) {
+            recordFailedLogin(normalizedEmail, user, ip, now);
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email or password is incorrect.");
         }
         if (props.getAuth().isRequireEmailVerification() && !user.isEmailVerified()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Please verify your email before signing in.");
         }
-        user.setLastLoginAt(Instant.now());
+        failedLogins.remove(normalizedEmail);
+        user.setLastLoginAt(now);
         users.save(user);
         audit.record(user.getId(), "LOGIN_SUCCEEDED", "USER", user.getId().toString(), ip, "Successful sign-in");
         return issue(user, userAgent, ip);
+    }
+
+    private void recordFailedLogin(String normalizedEmail, UserEntity user, String ip, Instant now) {
+        if (failedLogins.size() > 10000) {
+            failedLogins.entrySet().removeIf(e -> e.getValue().lastAttempt().isBefore(now.minusSeconds(3600)));
+        }
+        LockState updated = failedLogins.compute(normalizedEmail, (k, old) -> {
+            if (old == null || old.lastAttempt().isBefore(now.minusSeconds(LOCKOUT_SECONDS))) {
+                return new LockState(1, now, null);
+            }
+            int nextCount = old.count() + 1;
+            Instant lockUntil = nextCount >= MAX_FAILED_ATTEMPTS ? now.plusSeconds(LOCKOUT_SECONDS) : null;
+            return new LockState(nextCount, now, lockUntil);
+        });
+        if (updated.lockedUntil() != null) {
+            audit.record(user == null ? null : user.getId(), "LOGIN_LOCKED", "USER",
+                    user == null ? normalizedEmail : user.getId().toString(), ip,
+                    "Account temporarily locked after " + updated.count() + " failed sign-in attempts");
+        }
     }
 
     @Transactional
@@ -112,7 +147,7 @@ public class AuthService {
 
     @Transactional
     public void requestPasswordReset(String email) {
-        users.findByEmailIgnoreCase(email.trim().toLowerCase()).filter(UserEntity::isEnabled).ifPresent(user -> {
+        users.findByEmailIgnoreCase(email.trim().toLowerCase(Locale.ROOT)).filter(UserEntity::isEnabled).ifPresent(user -> {
             String raw = createToken(user, RESET, 45L);
             String link = publicUrl("/portal/reset-password.html") + "?token=" + raw;
             try {
@@ -121,8 +156,6 @@ public class AuthService {
                                 + link + "\n\nIf you did not request this, ignore this email. Your password will not change.");
                 audit.record(user.getId(), "PASSWORD_RESET_REQUESTED", "USER", user.getId().toString(), null, "Password reset email requested");
             } catch (ResponseStatusException | MailException ex) {
-                // Keep the public forgot-password response indistinguishable when mail is unavailable.
-                // The token remains short-lived and single-use; no account-existence signal is returned.
                 audit.record(user.getId(), "PASSWORD_RESET_MAIL_UNAVAILABLE", "USER", user.getId().toString(), null, "Reset email was not delivered because mail is unavailable");
             }
         });
@@ -134,6 +167,7 @@ public class AuthService {
         UserEntity user = token.getUser();
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         token.use();
+        failedLogins.remove(user.getEmail().toLowerCase(Locale.ROOT));
         refreshSessions.findByUserIdAndRevokedAtIsNull(user.getId()).forEach(RefreshSession::revoke);
         audit.record(user.getId(), "PASSWORD_RESET_COMPLETED", "USER", user.getId().toString(), null, "Password reset; active sessions revoked");
     }
@@ -173,5 +207,6 @@ public class AuthService {
         } catch (Exception e) { throw new IllegalStateException(e); }
     }
 
+    private record LockState(int count, Instant lastAttempt, Instant lockedUntil) {}
     public record IssuedTokens(String accessToken, String refreshToken, long expiresInSeconds, UserEntity user) {}
 }

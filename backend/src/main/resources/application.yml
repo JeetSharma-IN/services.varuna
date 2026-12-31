@@ -5,8 +5,8 @@ spring:
     default: local
   servlet:
     multipart:
-      max-file-size: 10MB
-      max-request-size: 12MB
+      max-file-size: 50MB
+      max-request-size: 55MB
   jpa:
     open-in-view: false
     hibernate:
@@ -62,6 +62,9 @@ app:
   documents:
     storage-path: ${DOCUMENT_STORAGE_PATH:./varuna-private-documents}
     max-bytes: 10485760
+  backup:
+    webhook-token: ${BACKUP_WEBHOOK_TOKEN:}
+    max-restore-bytes: ${BACKUP_MAX_RESTORE_BYTES:52428800}
   auth:
     refresh-days: 14
     bootstrap-admin-email: ${BOOTSTRAP_ADMIN_EMAIL:}

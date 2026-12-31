@@ -12,6 +12,7 @@ public class AppProperties {
     private Documents documents = new Documents();
     private Auth auth = new Auth();
     private Mail mail = new Mail();
+    private Backup backup = new Backup();
 
     public String getPublicBaseUrl() { return publicBaseUrl; }
     public void setPublicBaseUrl(String v) { publicBaseUrl = v; }
@@ -21,6 +22,7 @@ public class AppProperties {
     public Documents getDocuments() { return documents; }
     public Auth getAuth() { return auth; }
     public Mail getMail() { return mail; }
+    public Backup getBackup() { return backup; }
 
     public static class Cors {
         private List<String> allowedOrigins = List.of("http://localhost:5500");
@@ -92,5 +94,14 @@ public class AppProperties {
         public void setReplyTo(String v) { replyTo = v; }
         public String getAlertTo() { return alertTo; }
         public void setAlertTo(String v) { alertTo = v; }
+    }
+
+    public static class Backup {
+        private String webhookToken = "";
+        private long maxRestoreBytes = 52428800L;
+        public String getWebhookToken() { return webhookToken; }
+        public void setWebhookToken(String v) { webhookToken = v; }
+        public long getMaxRestoreBytes() { return maxRestoreBytes; }
+        public void setMaxRestoreBytes(long v) { maxRestoreBytes = v; }
     }
 }
