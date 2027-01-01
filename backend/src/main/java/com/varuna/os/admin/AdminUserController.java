@@ -107,11 +107,18 @@ public class AdminUserController {
         if (target.getId().equals(actor.getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You cannot change your own account access here.");
         }
+        boolean currentlyActiveAdmin = target.isEnabled() && target.getRoles().contains(UserRole.ADMIN);
+        boolean nextEnabled = req.enabled() != null ? req.enabled() : target.isEnabled();
+        Set<UserRole> nextRoles = req.roles() != null ? req.roles() : target.getRoles();
+        if (nextRoles.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "At least one role is required.");
+        }
+        boolean nextActiveAdmin = nextEnabled && nextRoles.contains(UserRole.ADMIN);
+        if (currentlyActiveAdmin && !nextActiveAdmin && users.countEnabledByRole(UserRole.ADMIN) <= 1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot disable or demote the last active administrator account.");
+        }
         if (req.enabled() != null) target.setEnabled(req.enabled());
         if (req.roles() != null) {
-            if (req.roles().isEmpty()) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "At least one role is required.");
-            }
             target.getRoles().clear();
             target.getRoles().addAll(req.roles());
         }
@@ -119,6 +126,26 @@ public class AdminUserController {
         audit.record(actor.getId(), "USER_ACCESS_UPDATED", "USER", id.toString(), null,
                 "Roles/enabled updated by admin");
         return UserDtos.UserView.from(target);
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    public void delete(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        UserEntity actor = find(jwt);
+        UserEntity target = users.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found."));
+        if (target.getId().equals(actor.getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You cannot delete your own currently signed-in account.");
+        }
+        if (target.isEnabled() && target.getRoles().contains(UserRole.ADMIN) && users.countEnabledByRole(UserRole.ADMIN) <= 1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot delete the last active administrator account.");
+        }
+        String deletedEmail = target.getEmail();
+        users.delete(target);
+        audit.record(actor.getId(), "USER_DELETED_BY_ADMIN", "USER", id.toString(), null,
+                "Permanently deleted account " + deletedEmail);
     }
 
     private UserEntity find(Jwt jwt) {
