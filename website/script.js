@@ -506,7 +506,7 @@
           animation: tl,
           pin: deck,
           pinSpacing: true,
-          start: 'top top+=98',
+          start: 'top top+=114',
           end: () => `+=${Math.max(500, Math.min(680, Math.round(window.innerHeight * 0.7))) * (cards.length - 1)}`,
           scrub: 0.35,
           snap: {

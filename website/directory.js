@@ -1,10 +1,17 @@
-/* VARUNA V11.0 — Care Directory Renderer */
+/* VARUNA V19.0 — Server-Paginated Care Directory & Horizontal Showcase Rows */
 (() => {
   'use strict';
 
   const API = String(window.VARUNA_CONFIG?.apiBase || '').replace(/\/$/, '');
+  const PAGE_SIZE = 12;
 
-  const PATHS = {
+  const PAGE_PATHS = {
+    hospitals: '/api/v1/public/hospitals/page',
+    doctors: '/api/v1/public/doctors/page',
+    specialities: '/api/v1/public/specialities/page'
+  };
+
+  const LEGACY_PATHS = {
     hospitals: '/api/v1/public/hospitals',
     doctors: '/api/v1/public/doctors',
     specialities: '/api/v1/public/specialities'
@@ -48,49 +55,40 @@
       }, 420);
       return true;
     }
-    // From standalone hospitals/doctors/specialities pages, route straight to medical-assist.html enquiry desk
     window.location.href = `medical-assist.html?topic=${encodeURIComponent(prefillText)}#medical-enquiry`;
     return false;
   }
 
-  function buildMediaHeader(imageUrl, label, badgeText, isDoctor) {
-    const wrap = el('div', isDoctor ? 'directory-card-media is-doctor' : 'directory-card-media');
+  function buildPlaceholder(isDoctor) {
+    const ph = el('div', 'directory-card-placeholder');
+    const logo = document.createElement('img');
+    logo.src = 'assets/varuna-logo/varuna-mark-128.webp';
+    logo.alt = '';
+    logo.loading = 'lazy';
+    ph.append(logo, el('span', '', isDoctor ? 'VERIFIED SPECIALIST' : 'PARTNER HOSPITAL'));
+    return ph;
+  }
+
+  function buildMediaHeader(imageUrl, label, badgeText, isDoctor, compact = false) {
+    const cls = compact
+      ? (isDoctor ? 'featured-card-media is-doctor' : 'featured-card-media')
+      : (isDoctor ? 'directory-card-media is-doctor' : 'directory-card-media');
+    const wrap = el('div', cls);
     const resolved = resolveImageUrl(imageUrl);
     if (resolved) {
-      const bg = document.createElement('img');
-      bg.className = 'directory-card-media-bg';
-      bg.src = resolved;
-      bg.alt = '';
-      bg.setAttribute('aria-hidden', 'true');
-      bg.loading = 'lazy';
-      bg.decoding = 'async';
-
       const img = document.createElement('img');
-      img.className = 'directory-card-media-img';
+      img.className = compact ? 'featured-card-media-img' : 'directory-card-media-img';
       img.src = resolved;
       img.alt = label || 'Varuna directory image';
       img.loading = 'lazy';
       img.decoding = 'async';
       img.addEventListener('error', () => {
-        bg.remove();
         img.remove();
-        const ph = el('div', 'directory-card-placeholder');
-        const logo = document.createElement('img');
-        logo.src = 'assets/varuna-logo/varuna-mark-128.webp';
-        logo.alt = '';
-        logo.loading = 'lazy';
-        ph.append(logo, el('span', '', isDoctor ? 'VERIFIED SPECIALIST' : 'PARTNER HOSPITAL'));
-        wrap.prepend(ph);
+        wrap.prepend(buildPlaceholder(isDoctor));
       }, { once: true });
-      wrap.append(bg, img);
+      wrap.append(img);
     } else {
-      const ph = el('div', 'directory-card-placeholder');
-      const logo = document.createElement('img');
-      logo.src = 'assets/varuna-logo/varuna-mark-128.webp';
-      logo.alt = '';
-      logo.loading = 'lazy';
-      ph.append(logo, el('span', '', isDoctor ? 'VERIFIED SPECIALIST' : 'PARTNER HOSPITAL'));
-      wrap.append(ph);
+      wrap.append(buildPlaceholder(isDoctor));
     }
     if (badgeText) {
       wrap.append(el('span', 'directory-media-pill', badgeText));
@@ -120,7 +118,7 @@
     if (badges.childNodes.length) body.append(badges);
 
     if (item.specialitiesSummary) {
-      const specs = String(item.specialitiesSummary).split(',').map(s => s.trim()).filter(Boolean).slice(0, 5);
+      const specs = String(item.specialitiesSummary).split(',').map(s => s.trim()).filter(Boolean).slice(0, 4);
       if (specs.length) {
         const specWrap = el('div', 'directory-badges');
         specs.forEach(s => specWrap.append(el('span', 'directory-badge', s)));
@@ -136,9 +134,7 @@
     const cta = el('button', 'directory-cta', 'Get Free Estimate ↓');
     cta.type = 'button';
     cta.addEventListener('click', () => {
-      prefillEnquiryOnPage(`I would like a non-clinical treatment estimate and coordination details for ${item.name} (${item.city || 'India'}).
-
-Preferred travel dates & requirements: `);
+      prefillEnquiryOnPage(`I would like a non-clinical treatment estimate and coordination details for ${item.name} (${item.city || 'India'}).\n\nPreferred travel dates & requirements: `);
     });
     foot.append(cta);
 
@@ -183,9 +179,7 @@ Preferred travel dates & requirements: `);
     cta.type = 'button';
     cta.addEventListener('click', () => {
       const details = [item.fullName, item.specialty, item.hospital].filter(Boolean).join(' — ');
-      prefillEnquiryOnPage(`I would like to coordinate a consultation / second-opinion logistics with ${details}.
-
-Origin country & tentative dates: `);
+      prefillEnquiryOnPage(`I would like to coordinate a consultation / second-opinion logistics with ${details}.\n\nOrigin country & tentative dates: `);
     });
     foot.append(cta);
 
@@ -213,9 +207,7 @@ Origin country & tentative dates: `);
     const estBtn = el('button', 'directory-cta', 'Get Estimate ↓');
     estBtn.type = 'button';
     estBtn.addEventListener('click', () => {
-      prefillEnquiryOnPage(`I am looking for treatment coordination & hospital estimates in India for: ${item.name}.
-
-Origin country, preferred city & tentative dates: `);
+      prefillEnquiryOnPage(`I am looking for treatment coordination & hospital estimates in India for: ${item.name}.\n\nOrigin country, preferred city & tentative dates: `);
     });
     foot.append(estBtn);
 
@@ -235,121 +227,413 @@ Origin country, preferred city & tentative dates: `);
     return card;
   }
 
+  /* Compact horizontal showcase card for Featured Doctors / Featured Hospitals strip */
+  function buildFeaturedCard(kind, item) {
+    const isDoc = kind === 'doctors';
+    const card = el('article', 'featured-card');
+    const badge = isDoc
+      ? (Number(item.experienceYears) > 0 ? `${item.experienceYears}+ Yrs` : 'Verified')
+      : (item.bedCount ? `${item.bedCount}+ Beds` : (item.establishedYear ? `Est. ${item.establishedYear}` : 'Partner'));
+    card.append(buildMediaHeader(item.imageUrl, isDoc ? item.fullName : item.name, badge, isDoc, true));
+
+    const body = el('div', 'featured-card-body');
+    const kicker = isDoc ? (item.specialty || 'Medical Specialist') : [item.city, item.state].filter(Boolean).join(', ');
+    body.append(el('div', 'directory-meta', kicker || 'India'));
+    body.append(el('h3', '', isDoc ? item.fullName : item.name));
+
+    const sub = isDoc
+      ? [item.hospital, item.city].filter(Boolean).join(' · ')
+      : (item.accreditation || item.specialitiesSummary || 'Multi-Specialty Care');
+    body.append(el('p', 'featured-card-sub', sub));
+
+    const foot = el('div', 'featured-card-foot');
+    const cta = el('button', 'directory-cta', isDoc ? 'Consult ↓' : 'Free Estimate ↓');
+    cta.type = 'button';
+    cta.addEventListener('click', () => {
+      if (isDoc) {
+        const details = [item.fullName, item.specialty, item.hospital].filter(Boolean).join(' — ');
+        prefillEnquiryOnPage(`I would like to coordinate a consultation with ${details}.\n\nOrigin country & tentative dates: `);
+      } else {
+        prefillEnquiryOnPage(`I would like a non-clinical treatment estimate for ${item.name} (${item.city || 'India'}).\n\nPreferred travel dates & requirements: `);
+      }
+    });
+    foot.append(cta);
+    body.append(foot);
+    card.append(body);
+    return card;
+  }
+
   function showEmpty(host, countEl, message) {
     host.replaceChildren(el('div', 'directory-empty', message));
     if (countEl) countEl.textContent = '0 records';
   }
 
-  async function fetchList(kind, attempt = 1) {
-    if (!API) return null;
+  async function fetchJsonWithRetry(url, attempt = 1) {
     try {
-      const res = await fetch(`${API}${PATHS[kind]}`, { headers: { Accept: 'application/json' } });
+      const res = await fetch(url, { headers: { Accept: 'application/json' } });
       if ((res.status === 502 || res.status === 503 || res.status === 504) && attempt < 3) {
-        await new Promise(r => setTimeout(r, 2500 * attempt));
-        return fetchList(kind, attempt + 1);
+        await new Promise(r => setTimeout(r, 2200 * attempt));
+        return fetchJsonWithRetry(url, attempt + 1);
       }
-      if (!res.ok) throw new Error('Directory service is currently unavailable.');
-      const rows = await res.json();
-      return Array.isArray(rows) ? rows : [];
+      return res;
     } catch (err) {
       if (attempt < 3) {
-        await new Promise(r => setTimeout(r, 2500 * attempt));
-        return fetchList(kind, attempt + 1);
+        await new Promise(r => setTimeout(r, 2200 * attempt));
+        return fetchJsonWithRetry(url, attempt + 1);
       }
       throw err;
     }
   }
 
-  function mountList(container, kind, rows, opts = {}) {
-    const countEl = opts.countEl || container.closest('[data-care-panel], section')?.querySelector('[data-directory-count]');
-    const queryInput = opts.searchInput || container.closest('[data-care-panel], section')?.querySelector('[data-directory-search]');
+  async function fetchDirectoryPage(kind, { page = 0, size = PAGE_SIZE, city = '', specialty = '', q = '' } = {}) {
+    if (!API) return null;
+    const params = new URLSearchParams({ page: String(page), size: String(size) });
+    if (city) params.set('city', city);
+    if (specialty && kind === 'doctors') params.set('specialty', specialty);
+    if (q) params.set('q', q);
+
+    const res = await fetchJsonWithRetry(`${API}${PAGE_PATHS[kind]}?${params.toString()}`);
+    if (res.ok) {
+      return await res.json();
+    }
+    // Graceful fallback if an older backend without /page endpoints is still running
+    if (res.status === 404 || res.status === 405) {
+      const legacyRes = await fetchJsonWithRetry(`${API}${LEGACY_PATHS[kind]}`);
+      if (!legacyRes.ok) throw new Error('Directory service is currently unavailable.');
+      const all = await legacyRes.json();
+      const rows = Array.isArray(all) ? all : [];
+      const cities = [...new Set(rows.map(r => (r.city || '').trim()).filter(Boolean))].sort();
+      const specs = kind === 'doctors' ? [...new Set(rows.map(r => (r.specialty || '').trim()).filter(Boolean))].sort() : [];
+      const ql = q.trim().toLowerCase();
+      const filtered = rows.filter(item => {
+        if (city && String(item.city || '').trim().toLowerCase() !== city.toLowerCase()) return false;
+        if (specialty && String(item.specialty || '').trim().toLowerCase() !== specialty.toLowerCase()) return false;
+        return !ql || JSON.stringify(item).toLowerCase().includes(ql);
+      });
+      const start = page * size;
+      const slice = filtered.slice(start, start + size);
+      return {
+        items: slice,
+        page,
+        size,
+        totalElements: filtered.length,
+        totalPages: Math.ceil(filtered.length / size),
+        hasMore: start + slice.length < filtered.length,
+        cities,
+        specialties: specs
+      };
+    }
+    throw new Error('Directory service is currently unavailable.');
+  }
+
+  function buildCard(kind, item, onSelectSpeciality) {
+    if (kind === 'hospitals') return buildHospitalCard(item);
+    if (kind === 'doctors') return buildDoctorCard(item);
+    return buildSpecialityCard(item, onSelectSpeciality);
+  }
+
+  /* Mounts a server-side paginated + dropdown-filtered directory view */
+  function createPagedDirectory(container, kind, opts = {}) {
+    const sectionHost = container.closest('[data-care-panel], section');
+    const toolbar = sectionHost?.querySelector('.directory-toolbar');
+    const countEl = opts.countEl || sectionHost?.querySelector('[data-directory-count]');
+    const queryInput = opts.searchInput || sectionHost?.querySelector('[data-directory-search]');
     const countBadge = opts.countBadge;
 
-    if (countBadge) countBadge.textContent = String(rows.length);
+    let currentPage = 0;
+    let loadedCount = 0;
+    let totalElements = 0;
+    let totalUnfiltered = null;
+    let selectedCity = opts.initialCity || '';
+    let selectedSpec = opts.initialSpecialty || '';
+    let searchTerm = opts.initialSearch || '';
+    let debounceTimer = 0;
+    let requestSeq = 0;
+    let isInitialized = false;
 
-    if (!rows.length) {
-      const label = kind === 'hospitals' ? 'hospitals' : (kind === 'doctors' ? 'doctors' : 'specialities');
-      showEmpty(container, countEl, `No published ${label} yet. Add and publish ${label} inside VARUNA OS Operations Console and they appear here automatically.`);
+    // Build sleek dropdown filters inside .directory-toolbar (replaces bulky multi-row pill walls)
+    let filterGroup = sectionHost?.querySelector('.directory-filters');
+    if (filterGroup) filterGroup.remove();
+    filterGroup = el('div', 'directory-filters');
+
+    let citySelect = null;
+    let specSelect = null;
+    let clearBtn = null;
+
+    if (toolbar && (kind === 'hospitals' || kind === 'doctors')) {
+      citySelect = el('select', 'directory-select');
+      citySelect.setAttribute('aria-label', 'Filter by city');
+      citySelect.append(el('option', '', 'All Cities'));
+      citySelect.options[0].value = '';
+      filterGroup.append(citySelect);
+
+      if (kind === 'doctors') {
+        specSelect = el('select', 'directory-select');
+        specSelect.setAttribute('aria-label', 'Filter by speciality');
+        specSelect.append(el('option', '', 'All Specialities'));
+        specSelect.options[0].value = '';
+        filterGroup.append(specSelect);
+      }
+
+      clearBtn = el('button', 'directory-clear-btn hidden', 'Reset');
+      clearBtn.type = 'button';
+      clearBtn.addEventListener('click', () => {
+        selectedCity = '';
+        selectedSpec = '';
+        searchTerm = '';
+        if (citySelect) citySelect.value = '';
+        if (specSelect) specSelect.value = '';
+        if (queryInput) queryInput.value = '';
+        syncClearBtn();
+        loadPage(0, false);
+      });
+      filterGroup.append(clearBtn);
+
+      if (countEl && countEl.parentNode === toolbar) {
+        toolbar.insertBefore(filterGroup, countEl);
+      } else {
+        toolbar.append(filterGroup);
+      }
+    }
+
+    // Create Show More container directly after .directory-grid
+    let moreWrap = sectionHost?.querySelector(`.directory-more-wrap[data-more-for="${kind}"]`);
+    if (moreWrap) moreWrap.remove();
+    moreWrap = el('div', 'directory-more-wrap');
+    moreWrap.dataset.moreFor = kind;
+    container.insertAdjacentElement('afterend', moreWrap);
+
+    function syncClearBtn() {
+      if (!clearBtn) return;
+      const hasAny = Boolean(selectedCity || selectedSpec || searchTerm);
+      clearBtn.classList.toggle('hidden', !hasAny);
+    }
+
+    function populateSelect(selectEl, allLabel, values, currentVal) {
+      if (!selectEl || !Array.isArray(values) || !values.length) return;
+      selectEl.replaceChildren();
+      const first = document.createElement('option');
+      first.value = '';
+      first.textContent = allLabel;
+      selectEl.append(first);
+      values.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        selectEl.append(opt);
+      });
+      if (currentVal) {
+        const match = values.find(v => v.toLowerCase() === currentVal.toLowerCase());
+        selectEl.value = match || '';
+      }
+    }
+
+    function renderMoreButton(hasMore) {
+      moreWrap.replaceChildren();
+      if (!hasMore) return;
+      const remaining = Math.max(0, totalElements - loadedCount);
+      const nextBatch = Math.min(PAGE_SIZE, remaining || PAGE_SIZE);
+      const btn = el('button', 'btn btn-outline directory-more-btn', `Show More (${remaining} remaining) ↓`);
+      btn.type = 'button';
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        btn.textContent = `Loading next ${nextBatch}…`;
+        await loadPage(currentPage + 1, true);
+      });
+      moreWrap.append(btn);
+    }
+
+    async function loadPage(page = 0, append = false) {
+      const seq = ++requestSeq;
+      if (!API) {
+        showEmpty(container, countEl, 'Connect the VARUNA OS API in website/api-config.js to display live verified records.');
+        if (countBadge) countBadge.textContent = '0';
+        return;
+      }
+
+      if (!append) {
+        if (countEl) countEl.textContent = 'Loading verified records…';
+        container.replaceChildren(el('div', 'directory-empty', 'Loading verified directory…'));
+        moreWrap.replaceChildren();
+      }
+
+      try {
+        const data = await fetchDirectoryPage(kind, {
+          page,
+          size: PAGE_SIZE,
+          city: selectedCity,
+          specialty: selectedSpec,
+          q: searchTerm
+        });
+        if (seq !== requestSeq || !data) return;
+
+        isInitialized = true;
+        currentPage = Number(data.page || 0);
+        totalElements = Number(data.totalElements || 0);
+
+        const isUnfiltered = !selectedCity && !selectedSpec && !searchTerm;
+        if (isUnfiltered && totalUnfiltered === null) {
+          totalUnfiltered = totalElements;
+        }
+        if (countBadge && totalUnfiltered !== null) {
+          countBadge.textContent = String(totalUnfiltered);
+        } else if (countBadge && isUnfiltered) {
+          countBadge.textContent = String(totalElements);
+        }
+
+        if (page === 0) {
+          if (citySelect && Array.isArray(data.cities) && data.cities.length) {
+            populateSelect(citySelect, `All Cities (${data.cities.length})`, data.cities, selectedCity);
+          }
+          if (specSelect && Array.isArray(data.specialties) && data.specialties.length) {
+            populateSelect(specSelect, `All Specialities (${data.specialties.length})`, data.specialties, selectedSpec);
+          }
+        }
+
+        const items = Array.isArray(data.items) ? data.items : [];
+        if (!append && !items.length) {
+          const hasFilter = Boolean(selectedCity || selectedSpec || searchTerm);
+          const label = kind === 'hospitals' ? 'hospitals' : (kind === 'doctors' ? 'doctors' : 'specialities');
+          const emptyMsg = hasFilter
+            ? `No matching ${label} found for your filter. Try clearing the search or choosing another city/speciality.`
+            : `No published ${label} yet. Add and publish ${label} inside Varuna Staff Desk and they appear here automatically.`;
+          showEmpty(container, countEl, emptyMsg);
+          moreWrap.replaceChildren();
+          return;
+        }
+
+        const cards = items.map(item => buildCard(kind, item, opts.onSelectSpeciality));
+        if (append) {
+          container.append(...cards);
+          loadedCount += items.length;
+        } else {
+          container.replaceChildren(...cards);
+          loadedCount = items.length;
+        }
+
+        if (countEl) {
+          countEl.textContent = `Showing ${loadedCount} of ${totalElements} verified records`;
+        }
+        renderMoreButton(Boolean(data.hasMore));
+      } catch (err) {
+        if (seq !== requestSeq) return;
+        if (!append) {
+          showEmpty(container, countEl, err.message || 'Could not load directory right now.');
+        } else {
+          renderMoreButton(true);
+        }
+      }
+    }
+
+    citySelect?.addEventListener('change', () => {
+      selectedCity = citySelect.value;
+      syncClearBtn();
+      loadPage(0, false);
+    });
+
+    specSelect?.addEventListener('change', () => {
+      selectedSpec = specSelect.value;
+      syncClearBtn();
+      loadPage(0, false);
+    });
+
+    if (queryInput && searchTerm) queryInput.value = searchTerm;
+    queryInput?.addEventListener('input', () => {
+      window.clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(() => {
+        searchTerm = queryInput.value.trim();
+        syncClearBtn();
+        loadPage(0, false);
+      }, 240);
+    });
+
+    syncClearBtn();
+
+    return {
+      loadInitial: () => (isInitialized ? Promise.resolve() : loadPage(0, false)),
+      applySpecialty: specName => {
+        selectedSpec = specName || '';
+        selectedCity = '';
+        searchTerm = '';
+        if (citySelect) citySelect.value = '';
+        if (queryInput) queryInput.value = '';
+        if (specSelect) {
+          const exists = [...specSelect.options].some(o => o.value.toLowerCase() === selectedSpec.toLowerCase());
+          if (!exists && selectedSpec) {
+            const opt = document.createElement('option');
+            opt.value = selectedSpec;
+            opt.textContent = selectedSpec;
+            specSelect.append(opt);
+          }
+          specSelect.value = selectedSpec;
+        }
+        syncClearBtn();
+        return loadPage(0, false);
+      }
+    };
+  }
+
+  /* Horizontal manual-scroll showcase rows on medical-assist.html (Row 1: Doctors, Row 2: Hospitals) */
+  async function initFeaturedShowcaseRows(activateExplorerTab) {
+    const section = document.querySelector('#featuredNetworkSection');
+    if (!section) return;
+
+    const docTrack = section.querySelector('[data-featured-track="doctors"]');
+    const hospTrack = section.querySelector('[data-featured-track="hospitals"]');
+
+    // Wire crisp left/right manual scroll buttons
+    section.querySelectorAll('[data-scroll-row]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetKind = btn.dataset.scrollRow;
+        const dir = Number(btn.dataset.scrollDir || 1);
+        const track = section.querySelector(`[data-featured-track="${targetKind}"]`);
+        if (!track) return;
+        const step = Math.max(300, Math.round(track.clientWidth * 0.78));
+        track.scrollBy({ left: dir * step, behavior: 'smooth' });
+      });
+    });
+
+    // Wire "View All" links to smoothly jump to #care-directory with the right tab active
+    section.querySelectorAll('[data-jump-directory-tab]').forEach(btn => {
+      btn.addEventListener('click', ev => {
+        const tab = btn.dataset.jumpDirectoryTab;
+        const target = document.querySelector('#care-directory');
+        if (!target || !activateExplorerTab) return;
+        ev.preventDefault();
+        activateExplorerTab(tab);
+        const top = target.getBoundingClientRect().top + window.scrollY - 104;
+        window.scrollTo({ top: Math.max(0, Math.round(top)), behavior: 'smooth' });
+      });
+    });
+
+    if (!API) {
+      if (docTrack) docTrack.replaceChildren(el('div', 'directory-empty', 'Connect the Varuna API to preview verified specialists.'));
+      if (hospTrack) hospTrack.replaceChildren(el('div', 'directory-empty', 'Connect the Varuna API to preview partner hospitals.'));
       return;
     }
 
-    let selectedCity = '';
-    let selectedSpec = '';
-
-    const sectionHost = container.closest('[data-care-panel], section');
-    const toolbar = sectionHost?.querySelector('.directory-toolbar');
-    const existingBar = sectionHost?.querySelector('.directory-filter-bar');
-    if (existingBar) existingBar.remove();
-
-    const cities = [...new Set(rows.map(r => (r.city || '').trim()).filter(Boolean))].sort();
-    const specs = kind === 'doctors'
-      ? [...new Set(rows.map(r => (r.specialty || '').trim()).filter(Boolean))].sort()
-      : [];
-
-    function renderFilterBar() {
-      if (!toolbar || (cities.length < 2 && specs.length < 2)) return;
-      let bar = sectionHost.querySelector('.directory-filter-bar');
-      if (!bar) {
-        bar = el('div', 'directory-filter-bar');
-        toolbar.insertAdjacentElement('afterend', bar);
+    const loadRow = async (kind, trackEl, countNode) => {
+      if (!trackEl) return;
+      try {
+        const data = await fetchDirectoryPage(kind, { page: 0, size: 10 });
+        const items = Array.isArray(data?.items) ? data.items : [];
+        if (countNode && data?.totalElements != null) {
+          countNode.textContent = `${data.totalElements} verified`;
+        }
+        if (!items.length) {
+          trackEl.replaceChildren(el('div', 'directory-empty', `No published ${kind} yet.`));
+          return;
+        }
+        trackEl.replaceChildren(...items.map(item => buildFeaturedCard(kind, item)));
+      } catch (err) {
+        trackEl.replaceChildren(el('div', 'directory-empty', err.message || `Could not load ${kind} right now.`));
       }
-      bar.textContent = '';
-
-      if (cities.length >= 2) {
-        bar.append(el('span', 'directory-filter-label', 'City:'));
-        ['', ...cities].forEach(c => {
-          const btn = el('button', selectedCity === c ? 'directory-filter-pill is-active' : 'directory-filter-pill', c || 'All Cities');
-          btn.type = 'button';
-          btn.addEventListener('click', () => {
-            selectedCity = c;
-            renderFilterBar();
-            draw(queryInput ? queryInput.value : '');
-          });
-          bar.append(btn);
-        });
-      }
-
-      if (specs.length >= 2) {
-        bar.append(el('span', 'directory-filter-label', 'Speciality:'));
-        ['', ...specs].forEach(s => {
-          const btn = el('button', selectedSpec === s ? 'directory-filter-pill is-active' : 'directory-filter-pill', s || 'All Specialities');
-          btn.type = 'button';
-          btn.addEventListener('click', () => {
-            selectedSpec = s;
-            renderFilterBar();
-            draw(queryInput ? queryInput.value : '');
-          });
-          bar.append(btn);
-        });
-      }
-    }
-
-    const draw = term => {
-      const q = String(term || '').trim().toLowerCase();
-      const filtered = rows.filter(item => {
-        if (selectedCity && String(item.city || '').trim().toLowerCase() !== selectedCity.toLowerCase()) return false;
-        if (selectedSpec && String(item.specialty || '').trim().toLowerCase() !== selectedSpec.toLowerCase()) return false;
-        return !q || JSON.stringify(item).toLowerCase().includes(q);
-      });
-      if (countEl) countEl.textContent = `Showing ${filtered.length} of ${rows.length} verified records`;
-      if (!filtered.length) {
-        container.replaceChildren(el('div', 'directory-empty', 'No matching records found. Try clearing a filter or searching another keyword.'));
-        return;
-      }
-      const cards = filtered.map(item => {
-        if (kind === 'hospitals') return buildHospitalCard(item);
-        if (kind === 'doctors') return buildDoctorCard(item);
-        return buildSpecialityCard(item, opts.onSelectSpeciality);
-      });
-      container.replaceChildren(...cards);
     };
 
-    const initialFilter = opts.initialFilter || '';
-    if (queryInput && initialFilter) queryInput.value = initialFilter;
-    renderFilterBar();
-    draw(initialFilter);
-
-    queryInput?.addEventListener('input', () => draw(queryInput.value));
+    await Promise.all([
+      loadRow('doctors', docTrack, section.querySelector('[data-featured-count="doctors"]')),
+      loadRow('hospitals', hospTrack, section.querySelector('[data-featured-count="hospitals"]'))
+    ]);
   }
 
   async function initCareExplorer() {
@@ -358,39 +642,47 @@ Origin country, preferred city & tentative dates: `);
 
     const tabs = [...explorer.querySelectorAll('[data-care-tab]')];
     const panels = [...explorer.querySelectorAll('[data-care-panel]')];
+    const controllers = {};
 
     function activateTab(name) {
       tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.careTab === name)));
       panels.forEach(p => p.classList.toggle('hidden', p.dataset.carePanel !== name));
+      if (controllers[name]) {
+        controllers[name].loadInitial().catch(e => console.error(e));
+      }
     }
 
     tabs.forEach(t => t.addEventListener('click', () => activateTab(t.dataset.careTab)));
 
     const onSelectSpeciality = specName => {
       activateTab('doctors');
-      const docSearch = explorer.querySelector('[data-care-panel="doctors"] [data-directory-search]');
-      if (docSearch) {
-        docSearch.value = specName;
-        docSearch.dispatchEvent(new Event('input', { bubbles: true }));
-      }
+      controllers.doctors?.applySpecialty(specName);
     };
 
     for (const kind of ['hospitals', 'doctors', 'specialities']) {
       const host = explorer.querySelector(`[data-directory-list="${kind}"]`);
       const badge = explorer.querySelector(`[data-tab-count="${kind}"]`);
       if (!host) continue;
-      if (!API) {
-        showEmpty(host, null, 'Connect the VARUNA OS API in website/api-config.js to display live verified hospitals, doctors, and specialities.');
-        if (badge) badge.textContent = '0';
-        continue;
-      }
-      try {
-        const rows = await fetchList(kind);
-        mountList(host, kind, rows || [], { countBadge: badge, onSelectSpeciality: kind === 'specialities' ? onSelectSpeciality : null });
-      } catch (err) {
-        showEmpty(host, null, err.message || 'Could not load directory right now.');
-      }
+      controllers[kind] = createPagedDirectory(host, kind, {
+        countBadge: badge,
+        onSelectSpeciality: kind === 'specialities' ? onSelectSpeciality : null
+      });
     }
+
+    // Load active tab (hospitals) immediately, fetch lightweight totals for tab badges, and populate featured rows
+    await Promise.all([
+      controllers.hospitals?.loadInitial(),
+      initFeaturedShowcaseRows(activateTab),
+      // Fetch tiny 1-item page queries only to show accurate live counts on Doctors & Specialities tab badges
+      ...['doctors', 'specialities'].map(async k => {
+        const badge = explorer.querySelector(`[data-tab-count="${k}"]`);
+        if (!badge || !API) return;
+        try {
+          const meta = await fetchDirectoryPage(k, { page: 0, size: 1 });
+          if (meta && meta.totalElements != null) badge.textContent = String(meta.totalElements);
+        } catch { /* non-blocking */ }
+      })
+    ]);
     return true;
   }
 
@@ -399,22 +691,19 @@ Origin country, preferred city & tentative dates: `);
     const host = document.querySelector('[data-directory-list]');
     if (!host) return;
     const kind = host.dataset.directoryList;
-    if (!PATHS[kind]) return;
-
-    if (!API) {
-      showEmpty(host, document.querySelector('[data-directory-count]'), 'Connect the VARUNA OS API in website/api-config.js to load live verified records.');
-      return;
-    }
+    if (!PAGE_PATHS[kind]) return;
 
     const params = new URLSearchParams(window.location.search);
-    const initialFilter = kind === 'doctors' ? (params.get('speciality') || '') : '';
+    const initialSpec = kind === 'doctors' ? (params.get('speciality') || params.get('specialty') || '') : '';
+    const initialCity = params.get('city') || '';
+    const initialSearch = params.get('q') || '';
 
-    try {
-      const rows = await fetchList(kind);
-      mountList(host, kind, rows || [], { initialFilter });
-    } catch (err) {
-      showEmpty(host, document.querySelector('[data-directory-count]'), err.message || 'Could not load directory right now.');
-    }
+    const ctrl = createPagedDirectory(host, kind, {
+      initialCity,
+      initialSpecialty: initialSpec,
+      initialSearch
+    });
+    await ctrl.loadInitial();
   }
 
   document.addEventListener('DOMContentLoaded', () => {

@@ -19,14 +19,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <script src="assets/js/theme-init.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@500;600;700;800&amp;family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=18.0" />
-  <link rel="stylesheet" href="directory.css?v=18.0" />
+  <link rel="stylesheet" href="styles.css?v=19.0" />
+  <link rel="stylesheet" href="directory.css?v=19.0" />
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/ScrollTrigger.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/ScrollToPlugin.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="api-config.js"></script>
-  <script defer src="script.js?v=18.0"></script>
-  <script defer src="directory.js?v=18.0"></script>
+  <script defer src="script.js?v=19.0"></script>
+  <script defer src="directory.js?v=19.0"></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "MedicalBusiness", "name": "Varuna Health — Varuna Travels", "description": "Non-clinical international and domestic medical travel coordination connecting patients with accredited Indian hospitals and specialists.", "telephone": "+91-93355-66600", "address": {"@type": "PostalAddress", "streetAddress": "5, Tulsiani Plaza, M.G. Marg, Civil Lines", "addressLocality": "Prayagraj", "addressRegion": "Uttar Pradesh", "postalCode": "211001", "addressCountry": "IN"}}</script>
 </head>
 <body>
@@ -152,7 +152,48 @@
     </div>
   </section>
 
-  <section class="section-pad surface-alt" aria-labelledby="medical-deck-title">
+  <!-- QUICK HORIZONTAL BROWSE: ROW 1 DOCTORS · ROW 2 HOSPITALS -->
+  <section class="section-pad surface-alt featured-strip-section" id="featured-network" aria-label="Featured doctors and hospitals quick browse">
+    <div class="page-wrap" id="featuredNetworkSection">
+      <div class="featured-row-block">
+        <div class="featured-row-head">
+          <div class="featured-row-title-wrap">
+            <div class="section-label">ROW 01 · VERIFIED SPECIALISTS</div>
+            <h2>Top doctors <em>at a glance.</em></h2>
+          </div>
+          <div class="featured-row-controls">
+            <span class="featured-count-pill" data-featured-count="doctors">Loading…</span>
+            <button class="featured-scroll-btn" type="button" data-scroll-row="doctors" data-scroll-dir="-1" aria-label="Scroll doctors left">←</button>
+            <button class="featured-scroll-btn" type="button" data-scroll-row="doctors" data-scroll-dir="1" aria-label="Scroll doctors right">→</button>
+            <a class="featured-view-all" href="#care-directory" data-jump-directory-tab="doctors">View All Doctors →</a>
+          </div>
+        </div>
+        <div class="featured-track" data-featured-track="doctors" aria-live="polite">
+          <div class="directory-empty">Loading verified specialists…</div>
+        </div>
+      </div>
+
+      <div class="featured-row-block">
+        <div class="featured-row-head">
+          <div class="featured-row-title-wrap">
+            <div class="section-label">ROW 02 · PARTNER HOSPITALS</div>
+            <h2>Accredited hospitals <em>across India.</em></h2>
+          </div>
+          <div class="featured-row-controls">
+            <span class="featured-count-pill" data-featured-count="hospitals">Loading…</span>
+            <button class="featured-scroll-btn" type="button" data-scroll-row="hospitals" data-scroll-dir="-1" aria-label="Scroll hospitals left">←</button>
+            <button class="featured-scroll-btn" type="button" data-scroll-row="hospitals" data-scroll-dir="1" aria-label="Scroll hospitals right">→</button>
+            <a class="featured-view-all" href="#care-directory" data-jump-directory-tab="hospitals">View All Hospitals →</a>
+          </div>
+        </div>
+        <div class="featured-track" data-featured-track="hospitals" aria-live="polite">
+          <div class="directory-empty">Loading verified hospitals…</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad surface-base" aria-labelledby="medical-deck-title">
     <div class="page-wrap showcase-heading">
       <div>
         <div class="section-label reveal-up">WHAT WE COORDINATE</div>
@@ -167,7 +208,6 @@
           <img
             src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&amp;fit=crop&amp;w=1400&amp;q=84"
             alt="Modern multi-specialty hospital building"
-            loading="lazy"
             decoding="async"
           />
           <span class="visual-badge">01 / HOSPITALS</span>
@@ -191,7 +231,6 @@
           <img
             src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&amp;fit=crop&amp;w=1400&amp;q=84"
             alt="International flight above calm clouds"
-            loading="lazy"
             decoding="async"
           />
           <span class="visual-badge">02 / TRAVEL &amp; VISAS</span>
@@ -215,7 +254,6 @@
           <img
             src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&amp;fit=crop&amp;w=1400&amp;q=84"
             alt="Quiet, comfortable sunlit suite for recovery stay"
-            loading="lazy"
             decoding="async"
           />
           <span class="visual-badge">03 / RECOVERY &amp; RETURN</span>

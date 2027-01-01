@@ -1317,6 +1317,42 @@ Varuna Coordination Desk`
     openModal('USER PROFILE', `Edit ${u.fullName}`, form);
   }
 
+  function openDeleteUserModal(u) {
+    const wrap = el('div', { className: 'portal-form' });
+    const msgEl = el('div', { className: 'status-msg' });
+    const delBtn = el('button', { type: 'button', className: 'danger-btn', text: 'Delete Account Permanently' });
+    const cancelBtn = el('button', { type: 'button', className: 'secondary-btn', text: 'Cancel' });
+
+    wrap.append(
+      el('div', { className: 'field full modal-meta-box' }, [
+        el('strong', { text: `${u.fullName} (${u.email})` }),
+        el('div', { className: 'muted', text: `Role: ${(u.roles || []).map(pretty).join(', ') || 'Staff'}` }),
+        el('p', { text: 'Tip: For former employees who handled past orders, unchecking "Enabled" is preferred. Deleting permanently removes this login account while keeping historical leads, notes, and audit logs intact.' })
+      ]),
+      el('div', { className: 'field full inline-actions' }, [delBtn, cancelBtn]),
+      msgEl
+    );
+
+    cancelBtn.addEventListener('click', closeModal);
+    delBtn.addEventListener('click', async () => {
+      delBtn.disabled = true;
+      delBtn.textContent = 'Deleting…';
+      try {
+        await api(`/api/v1/admin/users/${u.id}`, { method: 'DELETE' });
+        closeModal();
+        showToast(`Deleted account ${u.email}`);
+        await loadUsers();
+      } catch (err) {
+        msgEl.textContent = err.message || 'Could not delete account.';
+        msgEl.className = 'status-msg error';
+        delBtn.disabled = false;
+        delBtn.textContent = 'Delete Account Permanently';
+      }
+    });
+
+    openModal('DELETE ACCOUNT', `Delete ${u.fullName}?`, wrap);
+  }
+
   function renderUsers(users) {
     const host = $('#usersList');
     if (!host) return;
@@ -1324,16 +1360,20 @@ Varuna Coordination Desk`
       host.innerHTML = '<div class="empty-state">No matching user accounts found.</div>';
       return;
     }
-    host.innerHTML = `<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Name / Email</th><th>Details (Phone · DOB)</th><th>Role</th><th>Enabled</th><th>Actions</th></tr></thead><tbody>${users.map(u => `<tr>
-      <td><strong>${esc(u.fullName)}</strong><br><span class="muted">${esc(u.email)}</span></td>
-      <td>${esc(u.phone || '—')}<br><span class="muted">${u.dateOfBirth ? `DOB: ${esc(u.dateOfBirth)}` : 'No DOB'} ${u.city ? `· ${esc(u.city)}` : ''}</span></td>
-      <td><select data-role-for="${esc(u.id)}" aria-label="Role">${['CUSTOMER', 'STAFF', 'MANAGER', 'MEDICAL_COORDINATOR', 'ADMIN'].map(r => `<option value="${r}" ${(u.roles || []).includes(r) ? 'selected' : ''}>${pretty(r)}</option>`).join('')}</select></td>
-      <td><input type="checkbox" data-enabled-for="${esc(u.id)}" ${u.enabled ? 'checked' : ''} aria-label="Account enabled" /></td>
-      <td><div class="inline-actions">
-        <button class="secondary-btn" type="button" data-save-user="${esc(u.id)}">Save access</button>
-        <button class="secondary-btn" type="button" data-edit-user="${esc(u.id)}">Edit profile</button>
-      </div></td>
-    </tr>`).join('')}</tbody></table></div>`;
+    host.innerHTML = `<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Name / Email</th><th>Details (Phone · DOB)</th><th>Role</th><th>Enabled</th><th>Actions</th></tr></thead><tbody>${users.map(u => {
+      const isSelf = currentUser && currentUser.id === u.id;
+      return `<tr>
+        <td><strong>${esc(u.fullName)}</strong>${isSelf ? ' <span class="pill pill-brand">You</span>' : ''}<br><span class="muted">${esc(u.email)}</span></td>
+        <td>${esc(u.phone || '—')}<br><span class="muted">${u.dateOfBirth ? `DOB: ${esc(u.dateOfBirth)}` : 'No DOB'} ${u.city ? `· ${esc(u.city)}` : ''}</span></td>
+        <td><select data-role-for="${esc(u.id)}" aria-label="Role" ${isSelf ? 'disabled' : ''}>${['CUSTOMER', 'STAFF', 'MANAGER', 'MEDICAL_COORDINATOR', 'ADMIN'].map(r => `<option value="${r}" ${(u.roles || []).includes(r) ? 'selected' : ''}>${pretty(r)}</option>`).join('')}</select></td>
+        <td><input type="checkbox" data-enabled-for="${esc(u.id)}" ${u.enabled ? 'checked' : ''} ${isSelf ? 'disabled' : ''} aria-label="Account enabled" /></td>
+        <td><div class="inline-actions">
+          ${isSelf ? '' : `<button class="secondary-btn" type="button" data-save-user="${esc(u.id)}">Save access</button>`}
+          <button class="secondary-btn" type="button" data-edit-user="${esc(u.id)}">Edit profile</button>
+          ${isSelf ? '' : `<button class="danger-btn" type="button" data-delete-user="${esc(u.id)}">Delete</button>`}
+        </div></td>
+      </tr>`;
+    }).join('')}</tbody></table></div>`;
 
     $$('[data-save-user]', host).forEach(b => b.addEventListener('click', async () => {
       const id = b.dataset.saveUser;
@@ -1351,6 +1391,11 @@ Varuna Coordination Desk`
     $$('[data-edit-user]', host).forEach(b => b.addEventListener('click', () => {
       const u = users.find(x => x.id === b.dataset.editUser);
       if (u) openEditUserModal(u);
+    }));
+
+    $$('[data-delete-user]', host).forEach(b => b.addEventListener('click', () => {
+      const u = users.find(x => x.id === b.dataset.deleteUser);
+      if (u) openDeleteUserModal(u);
     }));
   }
 
@@ -1727,21 +1772,27 @@ Varuna Coordination Desk`
     openModal('SPECIALITY', `Edit ${d.name}`, form);
   }
 
-  async function loadDirectory() {
-    $$('[data-directory-tab]').forEach(b => b.classList.toggle('is-active', b.dataset.directoryTab === currentDirectoryTab));
-    await refreshDirectorySelects();
-    const endpoint = {
-      hospitals: '/api/v1/admin/hospitals',
-      doctors: '/api/v1/admin/doctors',
-      specialties: '/api/v1/admin/specialties'
-    }[currentDirectoryTab];
-    const data = await api(endpoint);
+  let cachedAdminDirectoryData = [];
+  let adminDirectoryEndpoint = '/api/v1/admin/hospitals';
+  let adminDirectoryLimit = 20;
+
+  function renderAdminDirectoryTable() {
     const host = $('#directoryList');
-    if (!data.length) {
-      host.innerHTML = '<div class="empty-state">No records yet. Add one using the simple form below.</div>';
+    if (!host) return;
+    const q = ($('#dirSearchInput')?.value || '').trim().toLowerCase();
+    const filtered = cachedAdminDirectoryData.filter(d => {
+      if (!q) return true;
+      return `${d.name || ''} ${d.fullName || ''} ${d.city || ''} ${d.state || ''} ${d.specialty || ''} ${d.hospital || ''} ${d.accreditation || ''}`.toLowerCase().includes(q);
+    });
+    if (!filtered.length) {
+      host.innerHTML = `<div class="empty-state">${q ? 'No matching directory records found.' : 'No records yet. Add one using the simple form below.'}</div>`;
       return;
     }
-    host.innerHTML = `<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Details</th><th>Visibility</th><th>Actions</th></tr></thead><tbody>${data.map(d => {
+    const visible = filtered.slice(0, adminDirectoryLimit);
+    const remaining = filtered.length - visible.length;
+
+    host.innerHTML = `<div class="muted" style="margin-bottom:8px;">Showing ${visible.length} of ${filtered.length} records</div>
+      <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Details</th><th>Visibility</th><th>Actions</th></tr></thead><tbody>${visible.map(d => {
       const thumb = d.imageUrl ? `<img class="dir-table-thumb" src="${esc(resolveMediaUrl(d.imageUrl))}" alt="" loading="lazy" onerror="this.style.display='none'">` : '';
       const details = currentDirectoryTab === 'hospitals'
         ? [d.address, d.city, d.establishedYear ? `Since ${d.establishedYear}` : '', d.bedCount ? `${d.bedCount} beds` : '', d.accreditation].filter(Boolean).join(' · ')
@@ -1755,24 +1806,43 @@ Varuna Coordination Desk`
           <button class="danger-btn" type="button" data-delete-directory="${esc(d.id)}">Remove</button>
         </div></td>
       </tr>`;
-    }).join('')}</tbody></table></div>`;
+    }).join('')}</tbody></table></div>
+    ${remaining > 0 ? `<div style="display:flex;justify-content:center;margin-top:14px;"><button class="secondary-btn" type="button" id="adminDirMoreBtn">Show More (${remaining} remaining) ↓</button></div>` : ''}`;
+
+    $('#adminDirMoreBtn', host)?.addEventListener('click', () => {
+      adminDirectoryLimit += 20;
+      renderAdminDirectoryTable();
+    });
 
     $$('[data-edit-directory]', host).forEach(b => b.addEventListener('click', () => {
-      const d = data.find(x => x.id === b.dataset.editDirectory);
+      const d = cachedAdminDirectoryData.find(x => x.id === b.dataset.editDirectory);
       if (d) openEditDirectoryModal(d);
     }));
 
     $$('[data-delete-directory]', host).forEach(b => b.addEventListener('click', async () => {
-      const d = data.find(x => x.id === b.dataset.deleteDirectory);
+      const d = cachedAdminDirectoryData.find(x => x.id === b.dataset.deleteDirectory);
       if (!d || !confirm(`Remove ${d.name || d.fullName}?`)) return;
       try {
-        await api(`${endpoint}/${d.id}`, { method: 'DELETE' });
+        await api(`${adminDirectoryEndpoint}/${d.id}`, { method: 'DELETE' });
         await loadDirectory();
         showToast('Record removed');
       } catch (e) {
         showToast(e.message, true);
       }
     }));
+  }
+
+  async function loadDirectory() {
+    $$('[data-directory-tab]').forEach(b => b.classList.toggle('is-active', b.dataset.directoryTab === currentDirectoryTab));
+    await refreshDirectorySelects();
+    adminDirectoryEndpoint = {
+      hospitals: '/api/v1/admin/hospitals',
+      doctors: '/api/v1/admin/doctors',
+      specialties: '/api/v1/admin/specialties'
+    }[currentDirectoryTab];
+    cachedAdminDirectoryData = await api(adminDirectoryEndpoint);
+    adminDirectoryLimit = 20;
+    renderAdminDirectoryTable();
   }
 
   async function loadEmails() {
@@ -1809,6 +1879,10 @@ Varuna Coordination Desk`
     });
 
     $('#reqSearchInput')?.addEventListener('input', applyRequestFilters);
+    $('#dirSearchInput')?.addEventListener('input', () => {
+      adminDirectoryLimit = 20;
+      renderAdminDirectoryTable();
+    });
     $('#reqStatusFilter')?.addEventListener('change', applyRequestFilters);
 
     $('#staffRequestForm')?.addEventListener('submit', async e => {
