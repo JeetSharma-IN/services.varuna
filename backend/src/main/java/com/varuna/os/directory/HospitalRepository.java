@@ -16,18 +16,26 @@ public interface HospitalRepository extends JpaRepository<Hospital, UUID> {
     @Query("select distinct h.city from Hospital h where h.published = true and h.city is not null and h.city <> '' order by h.city asc")
     List<String> findDistinctPublishedCities();
 
-    @Query("select h from Hospital h where h.published = true " +
-           "and (:hasCity = false or lower(h.city) = :cityLower) " +
-           "and (:hasQ = false or lower(h.name) like :qPattern " +
-           "or lower(coalesce(h.city, '')) like :qPattern " +
-           "or lower(coalesce(h.state, '')) like :qPattern " +
-           "or lower(coalesce(h.address, '')) like :qPattern " +
-           "or lower(coalesce(h.accreditation, '')) like :qPattern " +
-           "or lower(coalesce(h.specialitiesSummary, '')) like :qPattern) " +
-           "order by h.name asc")
-    Page<Hospital> searchPublished(@Param("hasCity") boolean hasCity,
-                                   @Param("cityLower") String cityLower,
-                                   @Param("hasQ") boolean hasQ,
+    @Query(
+        value = "select h from Hospital h where h.published = true " +
+                "and (:cityLower = '' or lower(coalesce(h.city, '')) = :cityLower) " +
+                "and (:qPattern = '' or lower(h.name) like :qPattern " +
+                "or lower(coalesce(h.city, '')) like :qPattern " +
+                "or lower(coalesce(h.state, '')) like :qPattern " +
+                "or lower(coalesce(h.address, '')) like :qPattern " +
+                "or lower(coalesce(h.accreditation, '')) like :qPattern " +
+                "or lower(coalesce(h.specialitiesSummary, '')) like :qPattern) " +
+                "order by h.name asc",
+        countQuery = "select count(h) from Hospital h where h.published = true " +
+                "and (:cityLower = '' or lower(coalesce(h.city, '')) = :cityLower) " +
+                "and (:qPattern = '' or lower(h.name) like :qPattern " +
+                "or lower(coalesce(h.city, '')) like :qPattern " +
+                "or lower(coalesce(h.state, '')) like :qPattern " +
+                "or lower(coalesce(h.address, '')) like :qPattern " +
+                "or lower(coalesce(h.accreditation, '')) like :qPattern " +
+                "or lower(coalesce(h.specialitiesSummary, '')) like :qPattern)"
+    )
+    Page<Hospital> searchPublished(@Param("cityLower") String cityLower,
                                    @Param("qPattern") String qPattern,
                                    Pageable pageable);
 }

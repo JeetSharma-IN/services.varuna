@@ -25,24 +25,33 @@ public interface DoctorRepository extends JpaRepository<Doctor, UUID> {
            "where d.published = true and d.permissionToPublish = true and s.name is not null and s.name <> '' order by s.name asc")
     List<String> findDistinctPublishedDoctorSpecialties();
 
-    @EntityGraph(attributePaths = {"specialty", "hospital"})
-    @Query("select d from Doctor d left join d.hospital h left join d.specialty s " +
-           "where d.published = true and d.permissionToPublish = true " +
-           "and (:hasCity = false or lower(coalesce(h.city, '')) = :cityLower) " +
-           "and (:hasSpecialty = false or lower(coalesce(s.name, '')) = :specialtyLower) " +
-           "and (:hasQ = false or lower(d.fullName) like :qPattern " +
-           "or lower(coalesce(d.qualifications, '')) like :qPattern " +
-           "or lower(coalesce(d.languages, '')) like :qPattern " +
-           "or lower(coalesce(d.biography, '')) like :qPattern " +
-           "or lower(coalesce(s.name, '')) like :qPattern " +
-           "or lower(coalesce(h.name, '')) like :qPattern " +
-           "or lower(coalesce(h.city, '')) like :qPattern) " +
-           "order by d.fullName asc")
-    Page<Doctor> searchPublished(@Param("hasCity") boolean hasCity,
-                                 @Param("cityLower") String cityLower,
-                                 @Param("hasSpecialty") boolean hasSpecialty,
+    @Query(
+        value = "select d from Doctor d left join fetch d.hospital h left join fetch d.specialty s " +
+                "where d.published = true and d.permissionToPublish = true " +
+                "and (:cityLower = '' or lower(coalesce(h.city, '')) = :cityLower) " +
+                "and (:specialtyLower = '' or lower(coalesce(s.name, '')) = :specialtyLower) " +
+                "and (:qPattern = '' or lower(d.fullName) like :qPattern " +
+                "or lower(coalesce(d.qualifications, '')) like :qPattern " +
+                "or lower(coalesce(d.languages, '')) like :qPattern " +
+                "or lower(coalesce(d.biography, '')) like :qPattern " +
+                "or lower(coalesce(s.name, '')) like :qPattern " +
+                "or lower(coalesce(h.name, '')) like :qPattern " +
+                "or lower(coalesce(h.city, '')) like :qPattern) " +
+                "order by d.fullName asc",
+        countQuery = "select count(d) from Doctor d left join d.hospital h left join d.specialty s " +
+                "where d.published = true and d.permissionToPublish = true " +
+                "and (:cityLower = '' or lower(coalesce(h.city, '')) = :cityLower) " +
+                "and (:specialtyLower = '' or lower(coalesce(s.name, '')) = :specialtyLower) " +
+                "and (:qPattern = '' or lower(d.fullName) like :qPattern " +
+                "or lower(coalesce(d.qualifications, '')) like :qPattern " +
+                "or lower(coalesce(d.languages, '')) like :qPattern " +
+                "or lower(coalesce(d.biography, '')) like :qPattern " +
+                "or lower(coalesce(s.name, '')) like :qPattern " +
+                "or lower(coalesce(h.name, '')) like :qPattern " +
+                "or lower(coalesce(h.city, '')) like :qPattern)"
+    )
+    Page<Doctor> searchPublished(@Param("cityLower") String cityLower,
                                  @Param("specialtyLower") String specialtyLower,
-                                 @Param("hasQ") boolean hasQ,
                                  @Param("qPattern") String qPattern,
                                  Pageable pageable);
 }

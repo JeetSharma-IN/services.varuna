@@ -114,7 +114,7 @@ public class AdminUserController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "At least one role is required.");
         }
         boolean nextActiveAdmin = nextEnabled && nextRoles.contains(UserRole.ADMIN);
-        if (currentlyActiveAdmin && !nextActiveAdmin && users.countEnabledByRole(UserRole.ADMIN) <= 1) {
+        if (currentlyActiveAdmin && !nextActiveAdmin && users.countEnabledByRoleName(UserRole.ADMIN.name()) <= 1) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot disable or demote the last active administrator account.");
         }
         if (req.enabled() != null) target.setEnabled(req.enabled());
@@ -139,7 +139,7 @@ public class AdminUserController {
         if (target.getId().equals(actor.getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You cannot delete your own currently signed-in account.");
         }
-        if (target.isEnabled() && target.getRoles().contains(UserRole.ADMIN) && users.countEnabledByRole(UserRole.ADMIN) <= 1) {
+        if (target.isEnabled() && target.getRoles().contains(UserRole.ADMIN) && users.countEnabledByRoleName(UserRole.ADMIN.name()) <= 1) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot delete the last active administrator account.");
         }
         String deletedEmail = target.getEmail();

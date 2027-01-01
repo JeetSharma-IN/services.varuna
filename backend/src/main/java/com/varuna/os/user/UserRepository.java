@@ -17,6 +17,6 @@ public interface UserRepository extends JpaRepository<UserEntity, UUID> {
     long countByLastLoginAtAfter(Instant date);
     Page<UserEntity> findByEmailContainingIgnoreCaseOrFullNameContainingIgnoreCase(String email, String name, Pageable pageable);
 
-    @Query("select count(distinct u.id) from UserEntity u join u.roles r where u.enabled = true and r = :role")
-    long countEnabledByRole(@Param("role") UserRole role);
+    @Query(value = "SELECT COUNT(DISTINCT u.id) FROM app_users u JOIN user_roles r ON r.user_id = u.id WHERE u.enabled = true AND r.role = :role", nativeQuery = true)
+    long countEnabledByRoleName(@Param("role") String role);
 }

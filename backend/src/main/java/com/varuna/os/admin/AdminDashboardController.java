@@ -5,6 +5,7 @@ import com.varuna.os.mail.EmailLogRepository;
 import com.varuna.os.request.*;
 import com.varuna.os.user.UserRepository;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
@@ -31,6 +32,7 @@ public class AdminDashboardController {
     }
 
     @GetMapping("/overview")
+    @Transactional(readOnly = true)
     public Map<String, Object> overview() {
         Instant last30 = Instant.now().minus(30, ChronoUnit.DAYS);
         Map<String, Object> m = new LinkedHashMap<>();

@@ -2,12 +2,14 @@ package com.varuna.os.directory;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
 
 @RestController
 @RequestMapping("/api/v1/public")
+@Transactional(readOnly = true)
 public class PublicDirectoryController {
     private final HospitalRepository hospitals;
     private final DoctorRepository doctors;
@@ -34,11 +36,9 @@ public class PublicDirectoryController {
         int safeSize = Math.min(48, Math.max(1, size));
         String cleanCity = city == null ? "" : city.trim().toLowerCase(Locale.ROOT);
         String cleanQ = q == null ? "" : q.trim().toLowerCase(Locale.ROOT);
-        boolean hasCity = !cleanCity.isEmpty();
-        boolean hasQ = !cleanQ.isEmpty();
-        String qPattern = hasQ ? "%" + cleanQ + "%" : "%";
+        String qPattern = cleanQ.isEmpty() ? "" : "%" + cleanQ + "%";
 
-        Page<Hospital> result = hospitals.searchPublished(hasCity, cleanCity, hasQ, qPattern, PageRequest.of(safePage, safeSize));
+        Page<Hospital> result = hospitals.searchPublished(cleanCity, qPattern, PageRequest.of(safePage, safeSize));
         List<String> availableCities = safePage == 0 ? hospitals.findDistinctPublishedCities() : List.of();
         return new PagedDirectoryResponse<>(
                 result.getContent().stream().map(HospitalView::from).toList(),
@@ -65,12 +65,9 @@ public class PublicDirectoryController {
         String cleanCity = city == null ? "" : city.trim().toLowerCase(Locale.ROOT);
         String cleanSpec = specialty == null ? "" : specialty.trim().toLowerCase(Locale.ROOT);
         String cleanQ = q == null ? "" : q.trim().toLowerCase(Locale.ROOT);
-        boolean hasCity = !cleanCity.isEmpty();
-        boolean hasSpec = !cleanSpec.isEmpty();
-        boolean hasQ = !cleanQ.isEmpty();
-        String qPattern = hasQ ? "%" + cleanQ + "%" : "%";
+        String qPattern = cleanQ.isEmpty() ? "" : "%" + cleanQ + "%";
 
-        Page<Doctor> result = doctors.searchPublished(hasCity, cleanCity, hasSpec, cleanSpec, hasQ, qPattern, PageRequest.of(safePage, safeSize));
+        Page<Doctor> result = doctors.searchPublished(cleanCity, cleanSpec, qPattern, PageRequest.of(safePage, safeSize));
         List<String> availableCities = safePage == 0 ? doctors.findDistinctPublishedDoctorCities() : List.of();
         List<String> availableSpecs = safePage == 0 ? doctors.findDistinctPublishedDoctorSpecialties() : List.of();
         return new PagedDirectoryResponse<>(
@@ -94,10 +91,9 @@ public class PublicDirectoryController {
         int safePage = Math.max(0, page);
         int safeSize = Math.min(48, Math.max(1, size));
         String cleanQ = q == null ? "" : q.trim().toLowerCase(Locale.ROOT);
-        boolean hasQ = !cleanQ.isEmpty();
-        String qPattern = hasQ ? "%" + cleanQ + "%" : "%";
+        String qPattern = cleanQ.isEmpty() ? "" : "%" + cleanQ + "%";
 
-        Page<Specialty> result = specialties.searchActive(hasQ, qPattern, PageRequest.of(safePage, safeSize));
+        Page<Specialty> result = specialties.searchActive(qPattern, PageRequest.of(safePage, safeSize));
         return new PagedDirectoryResponse<>(
                 result.getContent().stream().map(SpecialtyView::from).toList(),
                 safePage, safeSize, result.getTotalElements(), result.getTotalPages(), result.hasNext(),
