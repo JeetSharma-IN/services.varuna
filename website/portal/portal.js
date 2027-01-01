@@ -116,8 +116,10 @@
   function signOutLocal() {
     accessToken = '';
     csrfToken = '';
+    currentUser = null;
     sessionStorage.removeItem('varuna-access-token');
     sessionStorage.removeItem('varuna-csrf-token');
+    sessionStorage.removeItem('varuna-user');
   }
 
   function saveAuth(data, response) {
@@ -1134,17 +1136,23 @@ Varuna Coordination Desk`
     showToast('Leads exported to CSV');
   }
 
-  function renderAdminRequests(items, selector, actions = true) {
+  let adminReqDisplayLimit = 25;
+
+  function renderAdminRequests(items, selector, actions = true, resetLimit = false) {
     const host = $(selector);
     if (!host) return;
+    if (resetLimit && selector === '#adminRequestsList') adminReqDisplayLimit = 25;
     if (!items.length) {
       host.innerHTML = '<div class="empty-state">All clear! No open enquiries or matching orders right now.</div>';
       return;
     }
+    const isFullList = selector === '#adminRequestsList';
+    const visibleItems = isFullList ? items.slice(0, adminReqDisplayLimit) : items;
+    const remaining = isFullList ? Math.max(0, items.length - visibleItems.length) : 0;
     const todayStr = new Date().toISOString().slice(0, 10);
     const canDelete = Boolean(currentUser?.roles?.some(r => r === 'ADMIN' || r === 'MANAGER'));
 
-    host.innerHTML = `<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Ref &amp; Date</th><th>Customer &amp; Contact</th><th>Order / Request</th><th>Status &amp; Follow-Up</th>${actions ? '<th>Quick Actions</th>' : ''}</tr></thead><tbody>${items.map(r => {
+    host.innerHTML = `${isFullList ? `<div class="muted" style="margin-bottom:8px;">Showing ${visibleItems.length} of ${items.length} enquiries &amp; orders</div>` : ''}<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Ref &amp; Date</th><th>Customer &amp; Contact</th><th>Order / Request</th><th>Status &amp; Follow-Up</th>${actions ? '<th>Quick Actions</th>' : ''}</tr></thead><tbody>${visibleItems.map(r => {
       const waHref = buildWhatsAppHref(r.contactPhone, `Hello ${r.contactName}, this is Varuna Travels regarding your request ${r.referenceNo} (${r.subject}).`);
       const telHref = r.contactPhone ? `tel:${esc(String(r.contactPhone).replace(/[^0-9+]/g, ''))}` : '';
       const isDue = r.followUpDate && r.followUpDate <= todayStr && !['COMPLETED', 'CANCELLED'].includes(r.status);
@@ -1164,7 +1172,12 @@ Varuna Coordination Desk`
           ${canDelete ? `<button class="danger-btn" type="button" data-delete-request="${esc(r.id)}">Delete</button>` : ''}
         </div></td>` : ''}
       </tr>`;
-    }).join('')}</tbody></table></div>`;
+    }).join('')}</tbody></table></div>${remaining > 0 ? `<div style="display:flex;justify-content:center;margin-top:14px;"><button class="secondary-btn" type="button" id="adminReqMoreBtn">Show More (${remaining} remaining) ↓</button></div>` : ''}`;
+
+    $('#adminReqMoreBtn', host)?.addEventListener('click', () => {
+      adminReqDisplayLimit += 25;
+      renderAdminRequests(items, selector, actions, false);
+    });
 
     $$('[data-auto-status]', host).forEach(sel => sel.addEventListener('change', async () => {
       const id = sel.dataset.autoStatus;
@@ -1262,7 +1275,7 @@ Varuna Coordination Desk`
       if (!q) return true;
       return `${r.referenceNo} ${r.contactName} ${r.contactEmail} ${r.contactPhone || ''} ${r.subject} ${r.serviceType}`.toLowerCase().includes(q);
     });
-    renderAdminRequests(filtered, '#adminRequestsList', true);
+    renderAdminRequests(filtered, '#adminRequestsList', true, true);
   }
 
   async function loadAdminRequests() {

@@ -1,4 +1,4 @@
-/* VARUNA V19.0 — Server-Paginated Care Directory & Horizontal Showcase Rows */
+/* VARUNA V20.0 — Server-Paginated Care Directory, Skeletons & Horizontal Showcase Rows */
 (() => {
   'use strict';
 
@@ -22,6 +22,14 @@
     if (className) node.className = className;
     if (text !== undefined && text !== null) node.textContent = String(text);
     return node;
+  }
+
+  function refreshScrollLayout() {
+    if (window.ScrollTrigger && typeof window.ScrollTrigger.refresh === 'function') {
+      window.requestAnimationFrame(() => {
+        try { window.ScrollTrigger.refresh(); } catch { /* ignore */ }
+      });
+    }
   }
 
   function safeExternalUrl(url) {
@@ -67,6 +75,26 @@
     logo.loading = 'lazy';
     ph.append(logo, el('span', '', isDoctor ? 'VERIFIED SPECIALIST' : 'PARTNER HOSPITAL'));
     return ph;
+  }
+
+  function buildSkeletonCards(count, featured = false) {
+    const nodes = [];
+    for (let i = 0; i < count; i += 1) {
+      const card = el('div', featured ? 'featured-card is-skeleton' : 'directory-card is-skeleton');
+      card.setAttribute('aria-hidden', 'true');
+      card.append(
+        el('div', featured ? 'skel-media is-featured' : 'skel-media'),
+        el('div', 'skel-body')
+      );
+      const body = card.lastChild;
+      body.append(
+        el('div', 'skel-line skel-sm'),
+        el('div', 'skel-line skel-lg'),
+        el('div', 'skel-line skel-md')
+      );
+      nodes.push(card);
+    }
+    return nodes;
   }
 
   function buildMediaHeader(imageUrl, label, badgeText, isDoctor, compact = false) {
@@ -227,7 +255,6 @@
     return card;
   }
 
-  /* Compact horizontal showcase card for Featured Doctors / Featured Hospitals strip */
   function buildFeaturedCard(kind, item) {
     const isDoc = kind === 'doctors';
     const card = el('article', 'featured-card');
@@ -272,20 +299,53 @@
     try {
       const res = await fetch(url, { headers: { Accept: 'application/json' } });
       if ((res.status === 502 || res.status === 503 || res.status === 504) && attempt < 3) {
-        await new Promise(r => setTimeout(r, 2200 * attempt));
+        await new Promise(r => setTimeout(r, 2000 * attempt));
         return fetchJsonWithRetry(url, attempt + 1);
       }
       return res;
     } catch (err) {
       if (attempt < 3) {
-        await new Promise(r => setTimeout(r, 2200 * attempt));
+        await new Promise(r => setTimeout(r, 2000 * attempt));
         return fetchJsonWithRetry(url, attempt + 1);
       }
       throw err;
     }
   }
 
-  async function fetchDirectoryPage(kind, { page = 0, size = PAGE_SIZE, city = '', specialty = '', q = '' } = {}) {
+  const legacyCache = {};
+
+  async function fetchLegacyPaged(kind, { page = 0, size = PAGE_SIZE, city = '', specialty = '', q = '' }) {
+    if (!legacyCache[kind]) {
+      const legacyRes = await fetchJsonWithRetry(`${API}${LEGACY_PATHS[kind]}`);
+      if (!legacyRes.ok) throw new Error('Directory service is currently unavailable.');
+      const all = await legacyRes.json();
+      legacyCache[kind] = Array.isArray(all) ? all : [];
+    }
+    const rows = legacyCache[kind];
+    const cities = [...new Set(rows.map(r => (r.city || '').trim()).filter(Boolean))].sort();
+    const specs = kind === 'doctors' ? [...new Set(rows.map(r => (r.specialty || '').trim()).filter(Boolean))].sort() : [];
+    const ql = q.trim().toLowerCase();
+    const filtered = rows.filter(item => {
+      if (city && String(item.city || '').trim().toLowerCase() !== city.toLowerCase()) return false;
+      if (specialty && String(item.specialty || '').trim().toLowerCase() !== specialty.toLowerCase()) return false;
+      return !ql || JSON.stringify(item).toLowerCase().includes(ql);
+    });
+    const start = page * size;
+    const slice = filtered.slice(start, start + size);
+    return {
+      items: slice,
+      page,
+      size,
+      totalElements: filtered.length,
+      totalPages: Math.ceil(filtered.length / size),
+      hasMore: start + slice.length < filtered.length,
+      cities,
+      specialties: specs
+    };
+  }
+
+  async function fetchDirectoryPage(kind, opts = {}) {
+    const { page = 0, size = PAGE_SIZE, city = '', specialty = '', q = '' } = opts;
     if (!API) return null;
     const params = new URLSearchParams({ page: String(page), size: String(size) });
     if (city) params.set('city', city);
@@ -296,32 +356,9 @@
     if (res.ok) {
       return await res.json();
     }
-    // Graceful fallback if an older backend without /page endpoints is still running
-    if (res.status === 404 || res.status === 405) {
-      const legacyRes = await fetchJsonWithRetry(`${API}${LEGACY_PATHS[kind]}`);
-      if (!legacyRes.ok) throw new Error('Directory service is currently unavailable.');
-      const all = await legacyRes.json();
-      const rows = Array.isArray(all) ? all : [];
-      const cities = [...new Set(rows.map(r => (r.city || '').trim()).filter(Boolean))].sort();
-      const specs = kind === 'doctors' ? [...new Set(rows.map(r => (r.specialty || '').trim()).filter(Boolean))].sort() : [];
-      const ql = q.trim().toLowerCase();
-      const filtered = rows.filter(item => {
-        if (city && String(item.city || '').trim().toLowerCase() !== city.toLowerCase()) return false;
-        if (specialty && String(item.specialty || '').trim().toLowerCase() !== specialty.toLowerCase()) return false;
-        return !ql || JSON.stringify(item).toLowerCase().includes(ql);
-      });
-      const start = page * size;
-      const slice = filtered.slice(start, start + size);
-      return {
-        items: slice,
-        page,
-        size,
-        totalElements: filtered.length,
-        totalPages: Math.ceil(filtered.length / size),
-        hasMore: start + slice.length < filtered.length,
-        cities,
-        specialties: specs
-      };
+    // Seamless resilience: fall back to the unpaged endpoint if /page is unavailable or restarting
+    if (res.status === 404 || res.status === 405 || res.status >= 500) {
+      return fetchLegacyPaged(kind, opts);
     }
     throw new Error('Directory service is currently unavailable.');
   }
@@ -332,7 +369,6 @@
     return buildSpecialityCard(item, onSelectSpeciality);
   }
 
-  /* Mounts a server-side paginated + dropdown-filtered directory view */
   function createPagedDirectory(container, kind, opts = {}) {
     const sectionHost = container.closest('[data-care-panel], section');
     const toolbar = sectionHost?.querySelector('.directory-toolbar');
@@ -351,7 +387,6 @@
     let requestSeq = 0;
     let isInitialized = false;
 
-    // Build sleek dropdown filters inside .directory-toolbar (replaces bulky multi-row pill walls)
     let filterGroup = sectionHost?.querySelector('.directory-filters');
     if (filterGroup) filterGroup.remove();
     filterGroup = el('div', 'directory-filters');
@@ -396,7 +431,6 @@
       }
     }
 
-    // Create Show More container directly after .directory-grid
     let moreWrap = sectionHost?.querySelector(`.directory-more-wrap[data-more-for="${kind}"]`);
     if (moreWrap) moreWrap.remove();
     moreWrap = el('div', 'directory-more-wrap');
@@ -453,7 +487,7 @@
 
       if (!append) {
         if (countEl) countEl.textContent = 'Loading verified records…';
-        container.replaceChildren(el('div', 'directory-empty', 'Loading verified directory…'));
+        container.replaceChildren(...buildSkeletonCards(6, false));
         moreWrap.replaceChildren();
       }
 
@@ -499,6 +533,7 @@
             : `No published ${label} yet. Add and publish ${label} inside Varuna Staff Desk and they appear here automatically.`;
           showEmpty(container, countEl, emptyMsg);
           moreWrap.replaceChildren();
+          refreshScrollLayout();
           return;
         }
 
@@ -515,10 +550,12 @@
           countEl.textContent = `Showing ${loadedCount} of ${totalElements} verified records`;
         }
         renderMoreButton(Boolean(data.hasMore));
+        refreshScrollLayout();
       } catch (err) {
         if (seq !== requestSeq) return;
         if (!append) {
           showEmpty(container, countEl, err.message || 'Could not load directory right now.');
+          refreshScrollLayout();
         } else {
           renderMoreButton(true);
         }
@@ -574,14 +611,22 @@
   }
 
   /* Horizontal manual-scroll showcase rows on medical-assist.html (Row 1: Doctors, Row 2: Hospitals) */
-  async function initFeaturedShowcaseRows(activateExplorerTab) {
+  async function initFeaturedShowcaseRows(activateExplorerTab, onTotalKnown) {
     const section = document.querySelector('#featuredNetworkSection');
     if (!section) return;
 
     const docTrack = section.querySelector('[data-featured-track="doctors"]');
     const hospTrack = section.querySelector('[data-featured-track="hospitals"]');
 
-    // Wire crisp left/right manual scroll buttons
+    function syncRowArrows(kind, track) {
+      const prevBtn = section.querySelector(`[data-scroll-row="${kind}"][data-scroll-dir="-1"]`);
+      const nextBtn = section.querySelector(`[data-scroll-row="${kind}"][data-scroll-dir="1"]`);
+      if (!track || !prevBtn || !nextBtn) return;
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      prevBtn.disabled = track.scrollLeft <= 4;
+      nextBtn.disabled = maxScroll <= 4 || track.scrollLeft >= maxScroll - 4;
+    }
+
     section.querySelectorAll('[data-scroll-row]').forEach(btn => {
       btn.addEventListener('click', () => {
         const targetKind = btn.dataset.scrollRow;
@@ -593,7 +638,12 @@
       });
     });
 
-    // Wire "View All" links to smoothly jump to #care-directory with the right tab active
+    [['doctors', docTrack], ['hospitals', hospTrack]].forEach(([k, tr]) => {
+      if (!tr) return;
+      tr.addEventListener('scroll', () => syncRowArrows(k, tr), { passive: true });
+      window.addEventListener('resize', () => syncRowArrows(k, tr), { passive: true });
+    });
+
     section.querySelectorAll('[data-jump-directory-tab]').forEach(btn => {
       btn.addEventListener('click', ev => {
         const tab = btn.dataset.jumpDirectoryTab;
@@ -612,21 +662,28 @@
       return;
     }
 
+    if (docTrack) docTrack.replaceChildren(...buildSkeletonCards(4, true));
+    if (hospTrack) hospTrack.replaceChildren(...buildSkeletonCards(4, true));
+
     const loadRow = async (kind, trackEl, countNode) => {
       if (!trackEl) return;
       try {
         const data = await fetchDirectoryPage(kind, { page: 0, size: 10 });
         const items = Array.isArray(data?.items) ? data.items : [];
-        if (countNode && data?.totalElements != null) {
-          countNode.textContent = `${data.totalElements} verified`;
+        if (data?.totalElements != null) {
+          if (countNode) countNode.textContent = `${data.totalElements} verified`;
+          onTotalKnown?.(kind, data.totalElements);
         }
         if (!items.length) {
           trackEl.replaceChildren(el('div', 'directory-empty', `No published ${kind} yet.`));
+          syncRowArrows(kind, trackEl);
           return;
         }
         trackEl.replaceChildren(...items.map(item => buildFeaturedCard(kind, item)));
+        window.requestAnimationFrame(() => syncRowArrows(kind, trackEl));
       } catch (err) {
         trackEl.replaceChildren(el('div', 'directory-empty', err.message || `Could not load ${kind} right now.`));
+        syncRowArrows(kind, trackEl);
       }
     };
 
@@ -634,6 +691,8 @@
       loadRow('doctors', docTrack, section.querySelector('[data-featured-count="doctors"]')),
       loadRow('hospitals', hospTrack, section.querySelector('[data-featured-count="hospitals"]'))
     ]);
+    // Crucial: recalculate GSAP ScrollTrigger positions for the pinned deck below #featured-network
+    refreshScrollLayout();
   }
 
   async function initCareExplorer() {
@@ -649,6 +708,8 @@
       panels.forEach(p => p.classList.toggle('hidden', p.dataset.carePanel !== name));
       if (controllers[name]) {
         controllers[name].loadInitial().catch(e => console.error(e));
+      } else {
+        refreshScrollLayout();
       }
     }
 
@@ -669,19 +730,23 @@
       });
     }
 
-    // Load active tab (hospitals) immediately, fetch lightweight totals for tab badges, and populate featured rows
+    // Reuse total counts returned by the featured rows for tab badges (cuts initial API calls from 5 to 3)
+    const setTabBadge = (kind, total) => {
+      const badge = explorer.querySelector(`[data-tab-count="${kind}"]`);
+      if (badge && total != null) badge.textContent = String(total);
+    };
+
     await Promise.all([
       controllers.hospitals?.loadInitial(),
-      initFeaturedShowcaseRows(activateTab),
-      // Fetch tiny 1-item page queries only to show accurate live counts on Doctors & Specialities tab badges
-      ...['doctors', 'specialities'].map(async k => {
-        const badge = explorer.querySelector(`[data-tab-count="${k}"]`);
-        if (!badge || !API) return;
+      initFeaturedShowcaseRows(activateTab, setTabBadge),
+      (async () => {
+        const specBadge = explorer.querySelector('[data-tab-count="specialities"]');
+        if (!specBadge || !API) return;
         try {
-          const meta = await fetchDirectoryPage(k, { page: 0, size: 1 });
-          if (meta && meta.totalElements != null) badge.textContent = String(meta.totalElements);
+          const meta = await fetchDirectoryPage('specialities', { page: 0, size: 1 });
+          if (meta && meta.totalElements != null) specBadge.textContent = String(meta.totalElements);
         } catch { /* non-blocking */ }
-      })
+      })()
     ]);
     return true;
   }
